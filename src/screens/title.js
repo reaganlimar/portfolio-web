@@ -1,0 +1,48 @@
+import { owner } from '../content/portfolio.js';
+import { logoSVG } from '../ui/logo.js';
+import { esc } from './util.js';
+
+export function titleScreen(ctx) {
+  let root;
+  let started = false;
+
+  const start = () => {
+    if (started) return;
+    started = true;
+    ctx.sfx.start();
+    ctx.bg.boost(1.4);
+    root.classList.add('is-starting');
+    setTimeout(() => ctx.crt.glitch(1.2), 480);
+    setTimeout(() => ctx.go('menu'), 620);
+  };
+
+  return {
+    mode: 'title',
+    heading: '',
+    hints: [],
+    anyKey: true,
+    mount(stage) {
+      stage.innerHTML = `
+        <div class="title-screen">
+          <div class="title-band title-band--top">
+            <p class="title-credit">${esc(owner.credit)}<span>${esc(owner.creditSub)}</span></p>
+          </div>
+          <div class="title-logo">${logoSVG('title')}</div>
+          <button class="title-start" type="button">Press START button to continue</button>
+          <div class="title-band title-band--bottom">
+            <p class="title-copy">${esc(owner.copyright)}</p>
+          </div>
+        </div>`;
+      root = stage.firstElementChild;
+      root.addEventListener('click', start);
+      root.querySelector('.title-start').focus({ preventScroll: true });
+    },
+    handle(action) {
+      if (action === 'select') start();
+      return true;
+    },
+    logoRect() {
+      return root?.querySelector('.title-logo svg')?.getBoundingClientRect();
+    },
+  };
+}

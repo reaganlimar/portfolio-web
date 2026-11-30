@@ -1,0 +1,258 @@
+const gh = (repo) => `https://github.com/${repo}`;
+
+export const owner = {
+  short: "Reagan's",
+  tagline: 'Portfolio',
+  credit: 'A Reagan Limar Production',
+  creditSub: 'in association with caffeine and late nights',
+  copyright: `© ${new Date().getFullYear()} Reagan Reginald Limar. All rights reserved.`,
+};
+
+export const profile = {
+  name: 'Reagan Reginald Limar',
+  role: 'Student Developer',
+  location: 'Indonesia',
+  license: 'RRL-2026-001',
+  licenseClass: 'A',
+  photo: null,
+  sections: [
+    {
+      id: 'about',
+      label: 'About',
+      info: 'Who is behind the wheel',
+      title: 'About the driver',
+      body: [
+        "I'm Reagan, a student developer who likes building things people can actually poke at: community web apps, data-driven maps, test suites that break things on purpose and the occasional Roblox game.",
+        'I care about the small details that make software feel alive: motion, sound and interfaces that are fun to use. This portfolio is a love letter to the PS2-era menus I grew up staring at.',
+      ],
+    },
+    {
+      id: 'background',
+      label: 'Background',
+      info: 'Where the driver comes from',
+      title: 'Background',
+      body: [
+        'Currently studying and building in Indonesia. Most of my work comes out of team projects and coursework that I push further than the brief asks for.',
+      ],
+      facts: [
+        { label: 'Based in', value: 'Indonesia' },
+        { label: 'Focus', value: 'Web · QA · GIS · Games' },
+        { label: 'Status', value: 'Open to internships' },
+        { label: 'Fuel', value: 'Sushi' },
+      ],
+    },
+    {
+      id: 'interests',
+      label: 'Interests',
+      info: 'What keeps the engine running',
+      title: 'Interests',
+      tags: ['Web development', 'Creative coding', 'Game development', 'Sound design', 'Data visualization', 'Test automation', 'Mechanical keyboards', 'Arcade racers'],
+    },
+    {
+      id: 'stats',
+      label: 'Driver Stats',
+      info: 'Performance ratings across the garage',
+      title: 'Driver stats',
+      stats: [
+        { label: 'Front-end', value: 86 },
+        { label: 'Back-end', value: 70 },
+        { label: 'Python & Data', value: 72 },
+        { label: 'QA Automation', value: 76 },
+        { label: 'Game Dev', value: 64 },
+        { label: 'Creative Coding', value: 82 },
+      ],
+    },
+  ],
+};
+
+export const projects = [
+  {
+    slug: 'rantau',
+    title: 'RantaU',
+    year: '2026',
+    type: 'Web App · Team',
+    summary: 'A community app for people who just moved cities, built to find communities, events and buddies fast.',
+    description: [
+      'RantaU helps newcomers settle into a new city. Users register, set up a profile, search and filter communities that match their city and interests, then join, chat and RSVP to events.',
+      'We scoped it as an agile product slice: the smallest journey that is genuinely usable end to end, backed by a real database and deployed to the web.',
+    ],
+    role: 'Developer · Software Engineering Group 6',
+    tech: ['Node.js', 'SQLite', 'JavaScript', 'HTML', 'CSS', 'Render'],
+    highlights: ['Accounts with validation and persistent profiles', 'Community search, filters, join and create', 'Community chat with saved messages', 'Event RSVPs and state-driven notifications'],
+    images: [],
+    art: { hue: 168, style: 'ui' },
+    links: [{ label: 'Source Code', url: gh('reaganlimar/rantau_softeng_group6') }],
+  },
+  {
+    slug: 'robloxkeyboard',
+    title: 'ROBLOXKEYBOARD',
+    year: '2026',
+    type: 'Roblox Game · Team',
+    summary: 'A keyboard shop sim: buy parts, assemble custom boards at the workbench and sell them to NPC customers.',
+    description: [
+      'A multiplayer Roblox game about running a mechanical keyboard shop. Players buy switches and keycaps, assemble boards at a workbench, place builds on display stands and sell them to wandering NPC customers.',
+      'The team designed a server-authoritative architecture up front: the client only sends intent, every price and quality score is decided on the server, and each service owns its own slice of player data.',
+    ],
+    role: 'Game Developer · 4-person team',
+    tech: ['Luau', 'Roblox Studio', 'Rojo', 'Blender'],
+    highlights: ['Server-authoritative economy and inventory', 'Assembly, display and delivery systems', 'Config-driven components, prices and layouts', 'Written interface contract between team members'],
+    images: [],
+    art: { hue: 268, style: 'game' },
+    links: [{ label: 'Source Code', url: gh('Saint2609/ROBLOXKEYBOARD') }],
+  },
+  {
+    slug: 'for-you',
+    title: 'For You',
+    year: '2026',
+    type: 'Creative Coding',
+    summary: 'A digital birthday card where a bouquet of lilies grows out of thousands of colored characters, with full sound design.',
+    description: [
+      'It opens on a black screen that says "Tap Anywhere". A terminal cursor blinks, then a bouquet of pink lilies grows one stem and one flower at a time, built from thousands of colored characters.',
+      'Once the bouquet holds, its characters lift off and reassemble into a cursive Happy Birthday. Every stage has synthesized sound: rustling stems, chord swells, chimes and typewriter clicks that rise in pitch.',
+    ],
+    role: 'Solo project',
+    tech: ['JavaScript', 'Web Audio API', 'HTML', 'CSS'],
+    highlights: ['ASCII bouquet grown stem by stem', 'Particle transition into a cursive message', 'Procedural sound for every animation beat'],
+    images: [],
+    art: { hue: 330, style: 'ascii' },
+    links: [{ label: 'Source Code', url: gh('reaganlimar/Flower-ASCII-Happy-Birthday-Website') }],
+  },
+  {
+    slug: 'gslc-gis',
+    title: 'PM2.5 Spatial Interpolation',
+    year: '2026',
+    type: 'GIS · Data Analysis',
+    summary: 'Comparing IDW, Kriging, spline and nearest-neighbor interpolation on PM2.5 readings from 12 stations.',
+    description: [
+      'A geographic information systems study that estimates PM2.5 air pollution across a 10 km area from 12 monitoring stations with different land uses.',
+      'The analysis compares four interpolation methods side by side, fits a semivariogram for kriging, tests how IDW power changes the surface and scores each method with cross-validation.',
+    ],
+    role: 'Solo · GSLC report',
+    tech: ['Python', 'NumPy', 'Pandas', 'Matplotlib'],
+    highlights: ['IDW, ordinary kriging, thin-plate spline and nearest neighbor', 'Semivariogram fitting and kriging standard error', 'Transect profiles and gradient maps', 'Cross-validation accuracy comparison'],
+    images: ['/media/projects/gslc-1.webp', '/media/projects/gslc-3.webp', '/media/projects/gslc-2.webp', '/media/projects/gslc-4.webp'],
+    art: { hue: 32, style: 'ui' },
+    links: [{ label: 'Source Code', url: gh('reaganlimar/GSLC-GIS') }],
+  },
+  {
+    slug: 'parabank-tests',
+    title: 'ParaBank Automation',
+    year: '2026',
+    type: 'QA Automation',
+    summary: 'Automated end-to-end registration tests for the ParaBank demo bank, written from Gherkin scenarios.',
+    description: [
+      'An automated test suite for the user registration flow of ParaBank, a demo online banking site.',
+      'Each scenario is written in Gherkin first, then implemented with Selenium and pytest, covering the happy path and the failure cases a real user is likely to hit. Every run captures screenshots as evidence.',
+    ],
+    role: 'Solo · Software Testing',
+    tech: ['Python', 'Selenium', 'pytest', 'Gherkin'],
+    highlights: ['Positive registration with generated users', 'Empty field validation', 'Password confirmation mismatch', 'Duplicate username handling'],
+    images: ['/media/projects/parabank-1.webp', '/media/projects/parabank-2.webp', '/media/projects/parabank-3.webp'],
+    art: { hue: 205, style: 'ui' },
+    links: [{ label: 'Source Code', url: gh('reaganlimar/parabank-automation-test') }],
+  },
+  {
+    slug: 'portfolio',
+    title: "Reagan's Portfolio",
+    year: '2026',
+    type: 'Web · Creative',
+    summary: 'This site. A PS2-era arcade racer menu running on a simulated CRT, built with plain HTML, CSS and JavaScript.',
+    description: [
+      'A portfolio presented as an early-2000s racing game menu: CRT power-on, scanlines, chromatic aberration, a procedurally rendered racing background and synthesized menu sounds.',
+      'It plays like a game too. Keyboard, mouse, touch and real gamepads all drive the same navigation system.',
+    ],
+    role: 'Solo project',
+    tech: ['JavaScript', 'Canvas 2D', 'Web Audio API', 'CSS', 'Vite'],
+    highlights: ['Procedural racing scene rendered at PS2 resolution', 'CRT shader stack in CSS and canvas', 'Gamepad, keyboard, mouse and touch input'],
+    images: [],
+    art: { hue: 8, style: 'poster' },
+    links: [{ label: 'Source Code', url: gh('reaganlimar/portfolio-web') }],
+  },
+];
+
+export const experience = [
+  {
+    id: 'open-slot',
+    role: 'Your Team Here',
+    org: 'Next Event',
+    type: 'Open',
+    period: 'Now',
+    location: 'Remote / Indonesia',
+    summary: 'Looking for the next race: internships and junior roles in web development, QA automation or game development.',
+    highlights: ['Ships complete, polished projects', 'Comfortable in team workflows and code review', 'Learns new stacks fast'],
+    skills: ['JavaScript', 'Node.js', 'Python', 'Selenium', 'Luau'],
+    action: { label: 'Go to Contact', route: 'contact' },
+  },
+  {
+    id: 'robloxkeyboard',
+    role: 'Game Developer',
+    org: 'ROBLOXKEYBOARD Team',
+    type: 'Team',
+    period: 'Nov 2026',
+    location: 'Team of 4',
+    summary: 'Built a multiplayer keyboard shop game in Roblox with a clear split of ownership between four developers.',
+    highlights: ['Agreed a written systems contract before writing code', 'Server-authoritative services for economy and inventory', 'Rojo-based workflow with version control'],
+    skills: ['Luau', 'Rojo', 'Roblox Studio', 'System design'],
+  },
+  {
+    id: 'rantau',
+    role: 'Software Engineer',
+    org: 'RantaU · Software Engineering Group 6',
+    type: 'Team',
+    period: 'Jun 2026',
+    location: 'Course team project',
+    summary: 'Delivered an agile MVP of a community app for city newcomers, from requirements to a deployed web app.',
+    highlights: ['Scoped the smallest usable product slice', 'Node.js and SQLite backend with persistent data', 'Deployed to Render with a persistent disk'],
+    skills: ['Node.js', 'SQLite', 'Agile', 'Teamwork'],
+  },
+  {
+    id: 'student',
+    role: 'Undergraduate Student',
+    org: 'University · Indonesia',
+    type: 'Education',
+    period: 'Present',
+    location: 'Indonesia',
+    summary: 'Studying software development with coursework across software engineering, testing and geographic information systems.',
+    highlights: ['Software engineering team projects', 'Automated software testing', 'GIS and spatial data analysis'],
+    skills: ['Software Engineering', 'Testing', 'GIS'],
+  },
+];
+
+export const creative = {
+  categories: ['Photography', 'Graphic Design', 'Branding'],
+  items: [
+    { id: 'overpass', title: 'Golden Hour Overpass', category: 'Photography', year: '2026', description: 'Late light cutting across an elevated highway. Shot handheld from the passenger seat.', image: null, art: { hue: 28, style: 'photo' } },
+    { id: 'night-shift', title: 'Night Shift', category: 'Photography', year: '2026', description: 'Long exposure of traffic trails through a downtown intersection.', image: null, art: { hue: 215, style: 'photo' } },
+    { id: 'harbor', title: 'Harbor Lights', category: 'Photography', year: '2025', description: 'Blue hour over the water as the city switches on.', image: null, art: { hue: 190, style: 'photo' } },
+    { id: 'speed-poster', title: 'Full Throttle Poster', category: 'Graphic Design', year: '2026', description: 'Event poster built around speed lines and a heavy italic type lockup.', image: null, art: { hue: 8, style: 'poster' } },
+    { id: 'grid-series', title: 'Grid Series', category: 'Graphic Design', year: '2025', description: 'A set of typographic posters exploring strict grids and loud color.', image: null, art: { hue: 48, style: 'poster' } },
+    { id: 'key-visual', title: 'Festival Key Visual', category: 'Graphic Design', year: '2025', description: 'Key visual for a campus music night, adapted to banners and stories.', image: null, art: { hue: 300, style: 'poster' } },
+    { id: 'portfolio-identity', title: "Reagan's Portfolio Identity", category: 'Branding', year: '2026', description: 'The chrome-red racing wordmark and blue interface system used across this site.', image: null, art: { hue: 0, style: 'brand' } },
+    { id: 'monogram', title: 'RL Monogram', category: 'Branding', year: '2026', description: 'Personal monogram designed to work at favicon size and on a racing livery.', image: null, art: { hue: 205, style: 'brand' } },
+    { id: 'cafe', title: 'Corner Café Identity', category: 'Branding', year: '2025', description: 'Logo, palette and packaging mockups for a small neighborhood café.', image: null, art: { hue: 140, style: 'brand' } },
+  ],
+};
+
+export const contact = {
+  status: 'Online',
+  headline: 'Open channel',
+  message: "Got an internship, a project or just want to talk shop? Pick a channel and I'll get back to you.",
+  availability: ['Internships', 'Freelance web projects', 'Game jams & collabs'],
+  channels: [
+    { id: 'email', label: 'Email', value: 'reagan.limar@gmail.com', url: 'mailto:reagan.limar@gmail.com', icon: 'mail', copy: true },
+    { id: 'linkedin', label: 'LinkedIn', value: 'linkedin.com/in/your-handle', url: 'https://www.linkedin.com/in/your-handle', icon: 'linkedin' },
+    { id: 'github', label: 'GitHub', value: 'github.com/reaganlimar', url: gh('reaganlimar'), icon: 'github' },
+    { id: 'instagram', label: 'Instagram', value: '@your-handle', url: 'https://www.instagram.com/your-handle', icon: 'instagram' },
+  ],
+};
+
+export const extras = {
+  items: [
+    { id: 'fuel', label: 'Fuel of Choice', icon: 'fuel', title: 'Fuel of choice', body: 'Sushi. Any time, any place, any lap.' },
+    { id: 'hobbies', label: 'Hobbies', icon: 'flag', title: 'Off the clock', list: ['Arcade racing games', 'Creative coding experiments', 'Building custom keyboards', 'Photography walks'] },
+    { id: 'garage', label: 'The Garage', icon: 'wrench', title: 'Tools in the garage', list: ['JavaScript and Node.js', 'Python for data and testing', 'Roblox Studio and Rojo', 'Git and GitHub'] },
+    { id: 'facts', label: 'Fun Facts', icon: 'star', title: 'Fun facts', list: ['Built a birthday card out of thousands of text characters', 'Every sound on this site is synthesized in your browser', 'This site has a real gamepad mode. Plug one in'] },
+    { id: 'credits', label: 'Credits', icon: 'disc', title: 'Credits', body: 'Designed and built by Reagan with HTML, CSS, JavaScript and Vite. Type set in Exo 2 and Barlow. Inspired by the arcade racers of the PS2 era.' },
+    { id: 'secret', label: 'Takedown Bonus', icon: 'trophy', title: 'Takedown bonus unlocked', body: 'You visited every section. Thanks for taking the full tour, it means a lot. Now go hit Contact and say hi.', unlock: 'tour', lockedInfo: 'Locked. Visit every other section to unlock' },
+  ],
+};
