@@ -84,38 +84,39 @@ a {
 }
 
 .tv {
-  --pad: max(10px, 2.2vmin);
-  --bz: clamp(10px, 2.4vmin, 30px);
-  --bz-bottom: calc(var(--bz) * 2.1);
+  --bz: clamp(8px, 1.3vmin, 16px);
+  --bz-bottom: clamp(28px, 3.4vmin, 40px);
   position: fixed;
   inset: 0;
-  display: grid;
-  place-items: center;
-  padding: var(--pad);
+  display: flex;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  background: #0d0e10;
 }
 
 .bezel {
   position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
   padding: var(--bz) var(--bz) 0;
-  border-radius: calc(var(--bz) * 1.5);
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0) 18%),
     linear-gradient(160deg, #26282d 0%, #16171a 45%, #0d0e10 100%);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.12),
-    inset 0 -2px 6px rgba(0, 0, 0, 0.6),
-    0 30px 80px rgba(0, 0, 0, 0.75),
-    0 0 0 1px #050506;
+    inset 0 -2px 6px rgba(0, 0, 0, 0.6);
 }
 
 .screen {
-  --u: 1cqw;
+  --u: min(1cqw, 1.3333cqh);
   position: relative;
-  width: min(calc(100vw - 2 * var(--pad) - 2 * var(--bz)), calc((100dvh - 2 * var(--pad) - var(--bz) - var(--bz-bottom)) * 4 / 3));
-  aspect-ratio: 4 / 3;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
   container: screen / size;
   overflow: hidden;
-  border-radius: 4.5% / 6%;
+  border-radius: clamp(14px, 2.4vmin, 34px) / clamp(16px, 3vmin, 40px);
   background: #000;
   box-shadow:
     0 0 0 2px #050506,
@@ -201,30 +202,16 @@ a {
 }
 
 .tv:fullscreen {
-  --pad: 0px;
   background: #000;
 }
 
 @media (orientation: portrait) and (max-width: 900px) {
   .tv {
-    --pad: 0px;
     --bz: 6px;
     --bz-bottom: 40px;
-    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
-  }
-  .bezel {
-    width: 100%;
-    height: 100%;
-    border-radius: 0;
-    display: flex;
-    flex-direction: column;
   }
   .screen {
     --u: clamp(6.2px, 1.85cqw, 9px);
-    width: 100%;
-    height: auto;
-    flex: 1;
-    aspect-ratio: auto;
     border-radius: 18px / 16px;
   }
   .bezel-btn span {
@@ -234,24 +221,15 @@ a {
 
 @media (orientation: landscape) and (max-height: 520px) {
   .tv {
-    --pad: 0px;
     --bz: 6px;
     --bz-bottom: 0px;
-    padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left);
   }
   .bezel {
-    width: 100%;
-    height: 100%;
-    border-radius: 0;
-    display: flex;
+    flex-direction: row;
     padding-bottom: var(--bz);
   }
   .screen {
     --u: clamp(5.4px, 1.6cqh, 8px);
-    width: auto;
-    height: 100%;
-    flex: 1;
-    aspect-ratio: auto;
     border-radius: 16px / 18px;
   }
   .bezel-bar {

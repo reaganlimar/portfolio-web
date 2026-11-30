@@ -418,6 +418,7 @@
 
 .detail-body p,
 .preview-inner p {
+  max-width: calc(var(--u) * 80);
   margin: 0 0 calc(var(--u) * 1.2);
   text-shadow: 0 0 calc(var(--u) * 0.5) rgba(110, 190, 255, 0.25);
 }
@@ -897,7 +898,7 @@
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--u) * 19), 1fr));
   align-content: start;
   gap: calc(var(--u) * 1.4);
   padding: calc(var(--u) * 0.8) calc(var(--u) * 0.6) calc(var(--u) * 1.2);
@@ -1059,7 +1060,7 @@
 .tiles {
   flex: 1;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--u) * 9), 1fr));
   align-content: start;
   gap: calc(var(--u) * 1.2);
   padding: calc(var(--u) * 1.4);
@@ -1155,6 +1156,23 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--c-yellow);
+}
+
+@media (min-aspect-ratio: 3 / 2) {
+  .preview-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    column-gap: calc(var(--u) * 2.4);
+    align-content: start;
+  }
+  .preview-inner > * {
+    grid-column: 2;
+  }
+  .preview-inner > .media {
+    grid-column: 1;
+    grid-row: 1 / span 6;
+    align-self: start;
+  }
 }
 
 @container screen (orientation: portrait) {

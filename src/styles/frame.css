@@ -18,7 +18,7 @@
   position: absolute;
   left: 0;
   top: 0;
-  width: 100%;
+  width: calc(var(--u) * 100);
   height: auto;
   overflow: visible;
   pointer-events: none;
@@ -288,6 +288,9 @@
 }
 
 @container screen (orientation: portrait) {
+  .arc {
+    width: 100%;
+  }
   .ui {
     grid-template-rows: calc(var(--u) * 22) minmax(0, 1fr) calc(var(--u) * 5) calc(var(--u) * 7);
     padding-bottom: calc(var(--u) * 1.2);
