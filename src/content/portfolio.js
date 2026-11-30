@@ -2,6 +2,7 @@ const gh = (repo) => `https://github.com/${repo}`;
 
 export const owner = {
   short: "Reagan's",
+  logo: '/media/logo.webp',
   tagline: 'Portfolio',
   credit: 'A Reagan Limar Production',
   creditSub: 'in association with caffeine and late nights',

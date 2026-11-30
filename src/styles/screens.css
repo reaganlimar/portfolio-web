@@ -45,7 +45,7 @@
 }
 
 .title-logo {
-  width: calc(var(--u) * 66);
+  width: calc(var(--u) * 72);
   max-width: 92%;
   margin-top: calc(var(--u) * 3);
 }

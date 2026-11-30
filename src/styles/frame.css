@@ -95,8 +95,8 @@
 .frame-logo {
   position: absolute;
   left: calc(var(--u) * 3.2);
-  top: calc(var(--u) * 2);
-  width: calc(var(--u) * 37);
+  top: calc(var(--u) * 2.4);
+  width: calc(var(--u) * 40);
   z-index: 3;
   transform-origin: 0 0;
   pointer-events: none;
@@ -107,18 +107,9 @@
   display: block;
   width: 100%;
   height: auto;
-  overflow: visible;
-  filter: drop-shadow(0 0 calc(var(--u) * 0.8) rgba(255, 80, 40, 0.25));
-}
-
-.logo text {
-  font-family: var(--f-logo);
-  font-style: italic;
-  font-weight: 900;
-}
-
-.logo-sub text {
-  font-weight: 800;
+  user-select: none;
+  -webkit-user-drag: none;
+  filter: drop-shadow(0 calc(var(--u) * 0.3) calc(var(--u) * 0.5) rgba(0, 0, 0, 0.6)) drop-shadow(0 0 calc(var(--u) * 0.8) rgba(255, 80, 40, 0.25));
 }
 
 .stage {

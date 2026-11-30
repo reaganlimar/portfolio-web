@@ -1,4 +1,4 @@
-import { logoSVG } from './logo.js';
+import { logoMarkup } from './logo.js';
 import { pad } from './icons.js';
 import { esc } from '../screens/util.js';
 
@@ -22,7 +22,7 @@ export function createFrame(ui, { onAction }) {
       <div class="topbar-band"></div>
       <h1 class="heading"><span></span></h1>
     </header>
-    <div class="frame-logo">${logoSVG('frame')}</div>
+    <div class="frame-logo">${logoMarkup()}</div>
     <main class="stage" id="stage"></main>
     <div class="infobar">
       <div class="ticker" aria-hidden="true"><div class="ticker-track"></div></div>

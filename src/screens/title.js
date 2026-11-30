@@ -1,5 +1,5 @@
 import { owner } from '../content/portfolio.js';
-import { logoSVG } from '../ui/logo.js';
+import { logoMarkup } from '../ui/logo.js';
 import { esc } from './util.js';
 
 export function titleScreen(ctx) {
@@ -27,7 +27,7 @@ export function titleScreen(ctx) {
           <div class="title-band title-band--top">
             <p class="title-credit">${esc(owner.credit)}<span>${esc(owner.creditSub)}</span></p>
           </div>
-          <div class="title-logo">${logoSVG('title')}</div>
+          <div class="title-logo">${logoMarkup()}</div>
           <button class="title-start" type="button">Press START button to continue</button>
           <div class="title-band title-band--bottom">
             <p class="title-copy">${esc(owner.copyright)}</p>
@@ -42,7 +42,7 @@ export function titleScreen(ctx) {
       return true;
     },
     logoRect() {
-      return root?.querySelector('.title-logo svg')?.getBoundingClientRect();
+      return root?.querySelector('.title-logo .logo')?.getBoundingClientRect();
     },
   };
 }
