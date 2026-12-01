@@ -12,58 +12,36 @@ export const owner = {
 export const profile = {
   name: 'Reagan Reginald Limar',
   role: 'Student Developer',
-  location: 'Indonesia',
-  license: 'RRL-2026-001',
-  licenseClass: 'A',
   photo: null,
-  sections: [
+  kicker: 'Get to know me',
+  title: 'About Me',
+  info: 'Who is behind the wheel',
+  columns: [
     {
-      id: 'about',
-      label: 'About',
-      info: 'Who is behind the wheel',
-      title: 'About the driver',
-      lede: true,
-      body: [
-        "I'm Reagan, a student developer who likes building things people can actually poke at: community web apps, data-driven maps, test suites that break things on purpose and the occasional Roblox game.",
-        'I care about the small details that make software feel alive: motion, sound and interfaces that are fun to use. This portfolio is a love letter to the PS2-era menus I grew up staring at.',
-      ],
+      title: 'Who I Am',
+      body: "I'm Reagan, a student developer who likes building things people can actually poke at: community web apps, data-driven maps, test suites that break things on purpose and the occasional Roblox game.",
     },
     {
-      id: 'background',
-      label: 'Background',
-      info: 'Where the driver comes from',
-      title: 'Background',
-      body: [
-        'Currently studying and building in Indonesia. Most of my work comes out of team projects and coursework that I push further than the brief asks for.',
-      ],
-      facts: [
-        { label: 'Based in', value: 'Indonesia' },
-        { label: 'Focus', value: 'Web · QA · GIS · Games' },
-        { label: 'Status', value: 'Open to internships' },
-        { label: 'Fuel', value: 'Sushi' },
-      ],
+      title: 'My Approach',
+      body: 'Most of my work comes out of team projects and coursework that I push further than the brief asks for. I care about the small details that make software feel alive: motion, sound and interfaces that are fun to use.',
     },
-    {
-      id: 'interests',
-      label: 'Interests',
-      info: 'What keeps the engine running',
-      title: 'Interests',
-      tags: ['Web development', 'Creative coding', 'Game development', 'Sound design', 'Data visualization', 'Test automation', 'Mechanical keyboards', 'Arcade racers'],
-    },
-    {
-      id: 'stats',
-      label: 'Driver Stats',
-      info: 'Performance ratings across the garage',
-      title: 'Driver stats',
-      stats: [
-        { label: 'Front-end', value: 86 },
-        { label: 'Back-end', value: 70 },
-        { label: 'Python & Data', value: 72 },
-        { label: 'QA Automation', value: 76 },
-        { label: 'Game Dev', value: 64 },
-        { label: 'Creative Coding', value: 82 },
-      ],
-    },
+  ],
+  details: [
+    { label: 'Name', value: 'Reagan Reginald Limar' },
+    { label: 'Role', value: 'Student Developer' },
+    { label: 'Based in', value: 'Indonesia' },
+    { label: 'Focus', value: 'Web · QA · GIS · Games' },
+    { label: 'Status', value: 'Open to internships' },
+    { label: 'Email', value: 'reagan.limar@gmail.com', url: 'mailto:reagan.limar@gmail.com' },
+  ],
+  interests: ['Web development', 'Creative coding', 'Game development', 'Sound design', 'Data visualization', 'Test automation', 'Mechanical keyboards', 'Arcade racers'],
+  stats: [
+    { label: 'Front-end', value: 86 },
+    { label: 'Back-end', value: 70 },
+    { label: 'Python & Data', value: 72 },
+    { label: 'QA Automation', value: 76 },
+    { label: 'Game Dev', value: 64 },
+    { label: 'Creative Coding', value: 82 },
   ],
 };
 
@@ -237,24 +215,64 @@ export const creative = {
 
 export const contact = {
   status: 'Online',
-  headline: 'Open channel',
-  message: "Got an internship, a project or just want to talk shop? Pick a channel and I'll get back to you.",
   availability: ['Internships', 'Freelance web projects', 'Game jams & collabs'],
   channels: [
-    { id: 'email', label: 'Email', value: 'reagan.limar@gmail.com', url: 'mailto:reagan.limar@gmail.com', icon: 'mail', copy: true },
-    { id: 'linkedin', label: 'LinkedIn', value: 'linkedin.com/in/your-handle', url: 'https://www.linkedin.com/in/your-handle', icon: 'linkedin' },
-    { id: 'github', label: 'GitHub', value: 'github.com/reaganlimar', url: gh('reaganlimar'), icon: 'github' },
-    { id: 'instagram', label: 'Instagram', value: '@your-handle', url: 'https://www.instagram.com/your-handle', icon: 'instagram' },
-  ],
-};
-
-export const extras = {
-  items: [
-    { id: 'fuel', label: 'Fuel of Choice', icon: 'fuel', title: 'Fuel of choice', body: 'Sushi. Any time, any place, any lap.' },
-    { id: 'hobbies', label: 'Hobbies', icon: 'flag', title: 'Off the clock', list: ['Arcade racing games', 'Creative coding experiments', 'Building custom keyboards', 'Photography walks'] },
-    { id: 'garage', label: 'The Garage', icon: 'wrench', title: 'Tools in the garage', list: ['JavaScript and Node.js', 'Python for data and testing', 'Roblox Studio and Rojo', 'Git and GitHub'] },
-    { id: 'facts', label: 'Fun Facts', icon: 'star', title: 'Fun facts', list: ['Built a birthday card out of thousands of text characters', 'Every sound on this site is synthesized in your browser', 'This site has a real gamepad mode. Plug one in'] },
-    { id: 'credits', label: 'Credits', icon: 'disc', title: 'Credits', body: 'Designed and built by Reagan with HTML, CSS, JavaScript and Vite. Type set in Exo 2 and Barlow. Inspired by the arcade racers of the PS2 era.' },
-    { id: 'secret', label: 'Takedown Bonus', icon: 'trophy', title: 'Takedown bonus unlocked', body: 'You visited every section. Thanks for taking the full tour, it means a lot. Now go hit Contact and say hi.', unlock: 'tour', lockedInfo: 'Locked. Visit every other section to unlock' },
+    {
+      id: 'email',
+      label: 'Email',
+      value: 'reagan.limar@gmail.com',
+      url: 'mailto:reagan.limar@gmail.com',
+      icon: 'mail',
+      copy: true,
+      action: 'Copy & email',
+      tagline: 'internship offers, interviews and anything formal',
+      stats: [
+        { label: 'Reply speed', value: 3 },
+        { label: 'Formality', value: 3 },
+        { label: 'Activity', value: 2 },
+      ],
+    },
+    {
+      id: 'linkedin',
+      label: 'LinkedIn',
+      value: 'linkedin.com/in/reagan-limar-ab9a62325',
+      url: 'https://www.linkedin.com/in/reagan-limar-ab9a62325/',
+      icon: 'linkedin',
+      action: 'Open LinkedIn',
+      tagline: 'networking, references and career updates',
+      stats: [
+        { label: 'Reply speed', value: 2 },
+        { label: 'Formality', value: 3 },
+        { label: 'Activity', value: 2 },
+      ],
+    },
+    {
+      id: 'github',
+      label: 'GitHub',
+      value: 'github.com/reaganlimar',
+      url: gh('reaganlimar'),
+      icon: 'github',
+      action: 'Open GitHub',
+      tagline: 'source code, side projects and collabs',
+      stats: [
+        { label: 'Reply speed', value: 2 },
+        { label: 'Formality', value: 1 },
+        { label: 'Activity', value: 3 },
+      ],
+    },
+    {
+      id: 'instagram',
+      label: 'Instagram',
+      value: '@reaganlimar',
+      url: 'https://www.instagram.com/reaganlimar/',
+      icon: 'instagram',
+      action: 'Open Instagram',
+      tagline: 'creative work and behind the scenes',
+      stats: [
+        { label: 'Reply speed', value: 2 },
+        { label: 'Formality', value: 1 },
+        { label: 'Activity', value: 2 },
+      ],
+    },
   ],
 };

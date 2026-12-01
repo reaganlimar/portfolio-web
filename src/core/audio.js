@@ -133,7 +133,4 @@ export const sfx = {
     tone({ type: 'sawtooth', f0: 440, t: 0.5, dur: 0.5, gain: 0.05, lp: 2200 });
     tone({ type: 'sawtooth', f0: 660, t: 0.5, dur: 0.5, gain: 0.04, lp: 2400 });
   }),
-  unlock: play(() => {
-    [784, 988, 1175, 1568].forEach((f, i) => tone({ type: 'square', f0: f, t: i * 0.08, dur: 0.22, gain: 0.05, lp: 3500 }));
-  }),
 };

@@ -1,5 +1,4 @@
 import { contactScreen } from './contact.js';
-import { extrasScreen } from './extras.js';
 import { galleryScreen } from './gallery.js';
 import { profileScreen } from './profile.js';
 import { projectsScreen } from './projects.js';
@@ -15,5 +14,4 @@ export const screenTypes = {
   timeline: timelineScreen,
   gallery: galleryScreen,
   contact: contactScreen,
-  extras: extrasScreen,
 };

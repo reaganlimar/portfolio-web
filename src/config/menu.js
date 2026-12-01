@@ -3,7 +3,7 @@ export const menuHeading = 'Select Option';
 export const menu = [
   {
     id: 'profile',
-    label: 'Profile',
+    label: 'About Me',
     heading: 'Driver Profile',
     type: 'profile',
     data: 'profile',
@@ -45,14 +45,5 @@ export const menu = [
     data: 'contact',
     scene: 'neon',
     info: 'Open a channel. Email, LinkedIn, GitHub and more',
-  },
-  {
-    id: 'extras',
-    label: 'Extras',
-    heading: 'Bonus Content',
-    type: 'extras',
-    data: 'extras',
-    scene: 'storm',
-    info: 'Hobbies, interests and unlockable bonus content',
   },
 ];

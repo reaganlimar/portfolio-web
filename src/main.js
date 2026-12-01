@@ -10,18 +10,19 @@ import { isMuted, onMuteChange, setMuted, sfx, unlockAudio } from './core/audio.
 import { createBackground } from './core/background.js';
 import { createCRT } from './core/crt.js';
 import { initInput } from './core/input.js';
+import { initLens } from './core/lens.js';
 import { createFrame } from './ui/frame.js';
 import { icons } from './ui/icons.js';
 import { hubScreen, menuScreen, screenTypes, titleScreen } from './screens/index.js';
 
 const $ = (s) => document.querySelector(s);
-const VISITED_KEY = 'rp-visited';
 const hubQuery = window.matchMedia('(min-aspect-ratio: 8/5) and (min-height: 600px)');
 const settle = (promise, ms) => Promise.race([promise, new Promise((r) => setTimeout(r, ms))]);
 
 const bg = createBackground($('#bg-canvas'), $('#bg-media'));
 const crt = createCRT({ screen: $('#screen'), crt: $('#crt'), noise: $('#fx-noise'), dip: $('#fx-dip') });
 const frame = createFrame($('#ui'), { onAction: (a) => dispatch(a) });
+initLens($('#warp'));
 
 const states = new Map();
 const trail = [];
@@ -29,30 +30,6 @@ let histIndex = 0;
 let current = null;
 let busy = false;
 let pending = null;
-
-const tourIds = menu.filter((m) => m.type !== 'extras').map((m) => m.id);
-let visited = new Set();
-try {
-  visited = new Set(JSON.parse(localStorage.getItem(VISITED_KEY) || '[]'));
-} catch {}
-
-const tourProgress = () => tourIds.filter((id) => visited.has(id)).length / Math.max(1, tourIds.length);
-const isUnlocked = (key) => key !== 'tour' || tourProgress() >= 1;
-
-function markVisited(id) {
-  if (visited.has(id)) return;
-  const before = isUnlocked('tour');
-  visited.add(id);
-  try {
-    localStorage.setItem(VISITED_KEY, JSON.stringify([...visited]));
-  } catch {}
-  if (!before && isUnlocked('tour')) {
-    setTimeout(() => {
-      sfx.unlock();
-      frame.toast('Bonus unlocked · Check Extras', 'toast--gold');
-    }, 700);
-  }
-}
 
 const parse = (hash) =>
   hash
@@ -93,8 +70,6 @@ function makeCtx(route, overrides = {}) {
     toast: frame.toast,
     setHints: frame.setHints,
     setHeading: frame.setHeading,
-    isUnlocked,
-    tourProgress,
     ...overrides,
   };
 }
@@ -116,7 +91,6 @@ function replaceRoute(route) {
   trail[histIndex] = keyOf(route);
   history.replaceState({ i: histIndex }, '', urlOf(route));
   if (current) current.route = route;
-  if (route[0] && route[0] !== 'menu') markVisited(route[0]);
 }
 
 function navigate(route) {
@@ -154,7 +128,6 @@ async function show(route, dir, { instant = false } = {}) {
   }
   if (current?.screen.hub && hubQuery.matches && route.length && isHubRoute(route) && current.screen.route(route, dir)) {
     current.route = route;
-    if (route[0] !== 'menu') markVisited(route[0]);
     return;
   }
   const screen = build(route);
@@ -181,7 +154,6 @@ async function show(route, dir, { instant = false } = {}) {
   frame.stage.replaceChildren();
   current = { route, screen };
   screen.mount(frame.stage);
-  if (route[0] && route[0] !== 'menu') markVisited(route[0]);
   document.title = screen.heading && screen.mode !== 'menu' ? `${screen.heading} · ${content.owner.short} ${content.owner.tagline}` : `${content.owner.short} ${content.owner.tagline}`;
 
   if (!instant) await settle(frame.enter(dir, { logoFrom }), 900);

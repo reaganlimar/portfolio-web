@@ -2,17 +2,6 @@ const svg = (body, vb = '0 0 24 24') => `<svg class="ico" viewBox="${vb}" aria-h
 const stroke = (d, w = 2) => svg(`<path d="${d}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`);
 
 export const icons = {
-  mail: stroke('M3 6h18v12H3zM3 7l9 6 9-6'),
-  linkedin: svg('<rect x="2.5" y="2.5" width="19" height="19" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7.5 10.5v6M7.5 7.3v.2M11.5 16.5v-6M11.5 13c0-1.6 1-2.6 2.4-2.6s2.1.9 2.1 2.6v3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'),
-  github: stroke('M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16'),
-  instagram: svg('<rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.2" fill="currentColor"/>'),
-  fuel: stroke('M4 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16M3 21h13M7 7h5M15 9l3 2v7a1.5 1.5 0 0 0 3 0V9l-3-3'),
-  flag: stroke('M5 21V4M5 4h13l-2.5 4L18 12H5'),
-  wrench: stroke('M14.5 6.5a4 4 0 0 0 5 5L12 19a2.1 2.1 0 0 1-3-3l7.5-7.5a4 4 0 0 0-2-2zM14.5 6.5L17 4'),
-  star: stroke('M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z'),
-  disc: svg('<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 9.5a5.5 5.5 0 0 1 3-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'),
-  trophy: stroke('M8 4h8v5a4 4 0 0 1-8 0zM8 6H4.5a3 3 0 0 0 3.5 4M16 6h3.5a3 3 0 0 1-3.5 4M12 13v4M8.5 20h7M10 17h4'),
-  lock: stroke('M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3M12 15v2'),
   external: stroke('M14 4h6v6M20 4l-9 9M18 14v6H4V6h6'),
   check: stroke('M4 12.5l5 5L20 7', 2.6),
   chevL: stroke('M15 5l-7 7 7 7', 2.6),

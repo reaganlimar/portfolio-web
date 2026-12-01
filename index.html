@@ -17,30 +17,26 @@
   </head>
   <body>
     <div class="tv" id="tv">
-      <div class="bezel">
-        <div class="screen" id="screen">
+      <div class="screen" id="screen">
+        <div class="warp" id="warp">
           <div class="crt" id="crt">
             <canvas class="bg-canvas" id="bg-canvas" aria-hidden="true"></canvas>
             <div class="bg-media" id="bg-media" aria-hidden="true"></div>
             <div class="bg-shade" aria-hidden="true"></div>
             <div class="ui" id="ui" data-mode="title"></div>
-          </div>
-          <div class="fx fx-scan" aria-hidden="true"></div>
-          <canvas class="fx fx-noise" id="fx-noise" aria-hidden="true"></canvas>
-          <div class="fx fx-roll" aria-hidden="true"></div>
-          <div class="fx fx-flicker" aria-hidden="true"></div>
-          <div class="fx fx-dip" id="fx-dip" aria-hidden="true"></div>
-          <div class="fx fx-vignette" aria-hidden="true"></div>
-          <div class="fx fx-glass" aria-hidden="true"></div>
-        </div>
-        <div class="bezel-bar">
-          <span class="bezel-brand">RL·Vision</span>
-          <div class="bezel-controls">
-            <button class="bezel-btn" id="sound-toggle" type="button" aria-pressed="true"></button>
-            <button class="bezel-btn" id="fullscreen-toggle" type="button"></button>
-            <span class="led" aria-hidden="true"></span>
+            <div class="sys-controls">
+              <button class="sys-btn" id="sound-toggle" type="button" aria-pressed="true"></button>
+              <button class="sys-btn" id="fullscreen-toggle" type="button"></button>
+            </div>
           </div>
         </div>
+        <div class="fx fx-scan" aria-hidden="true"></div>
+        <canvas class="fx fx-noise" id="fx-noise" aria-hidden="true"></canvas>
+        <div class="fx fx-roll" aria-hidden="true"></div>
+        <div class="fx fx-flicker" aria-hidden="true"></div>
+        <div class="fx fx-dip" id="fx-dip" aria-hidden="true"></div>
+        <div class="fx fx-vignette" aria-hidden="true"></div>
+        <div class="fx fx-glass" aria-hidden="true"></div>
       </div>
     </div>
     <noscript><p class="noscript">This portfolio runs like a game menu and needs JavaScript enabled.</p></noscript>
