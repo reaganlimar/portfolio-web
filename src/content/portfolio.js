@@ -22,6 +22,7 @@ export const profile = {
       label: 'About',
       info: 'Who is behind the wheel',
       title: 'About the driver',
+      lede: true,
       body: [
         "I'm Reagan, a student developer who likes building things people can actually poke at: community web apps, data-driven maps, test suites that break things on purpose and the occasional Roblox game.",
         'I care about the small details that make software feel alive: motion, sound and interfaces that are fun to use. This portfolio is a love letter to the PS2-era menus I grew up staring at.',

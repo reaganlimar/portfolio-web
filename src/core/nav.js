@@ -41,7 +41,7 @@ function spatial(items, from, dir) {
 }
 
 export function createNav(items, opts = {}) {
-  const { axis = 'y', wrap = true, start = 0, touchFocusFirst = false, onFocus, onSelect } = opts;
+  const { axis = 'y', wrap = true, start = 0, touchFocusFirst = false, hover = true, onFocus, onSelect } = opts;
   let index = -1;
 
   const prev = axis === 'x' ? 'left' : 'up';
@@ -112,7 +112,7 @@ export function createNav(items, opts = {}) {
   items.forEach((el, i) => {
     el.setAttribute('aria-selected', 'false');
     el.addEventListener('pointerenter', (e) => {
-      if (e.pointerType === 'mouse') nav.focus(i, { source: 'pointer' });
+      if (hover && e.pointerType === 'mouse') nav.focus(i, { source: 'pointer' });
     });
     el.addEventListener('focus', () => nav.focus(i, { silent: true }));
     el.addEventListener('click', (e) => {

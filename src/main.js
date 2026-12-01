@@ -12,10 +12,11 @@ import { createCRT } from './core/crt.js';
 import { initInput } from './core/input.js';
 import { createFrame } from './ui/frame.js';
 import { icons } from './ui/icons.js';
-import { menuScreen, screenTypes, titleScreen } from './screens/index.js';
+import { hubScreen, menuScreen, screenTypes, titleScreen } from './screens/index.js';
 
 const $ = (s) => document.querySelector(s);
 const VISITED_KEY = 'rp-visited';
+const hubQuery = window.matchMedia('(min-aspect-ratio: 8/5) and (min-height: 600px)');
 const settle = (promise, ms) => Promise.race([promise, new Promise((r) => setTimeout(r, ms))]);
 
 const bg = createBackground($('#bg-canvas'), $('#bg-media'));
@@ -63,32 +64,59 @@ const keyOf = (route) => route.join('/');
 const urlOf = (route) => (route.length ? `#/${route.join('/')}` : location.pathname + location.search);
 const parentOf = (route) => (route.length > 1 ? route.slice(0, -1) : route[0] === 'menu' ? [] : ['menu']);
 
-function build(route) {
-  const key = keyOf(route);
+const isHubRoute = (route) => route[0] === 'menu' || menu.some((m) => m.id === route[0]);
+
+function stateFor(key) {
   if (!states.has(key)) states.set(key, {});
+  return states.get(key);
+}
+
+function makeCtx(route, overrides = {}) {
   const item = menu.find((m) => m.id === route[0]);
-  const ctx = {
+  return {
     route,
     item,
     param: route[1],
     data: item ? content[item.data] : null,
-    state: states.get(key),
+    state: stateFor(keyOf(route)),
+    menuState: () => stateFor('menu'),
     menu,
     bg,
     crt,
     sfx,
     go: (path) => navigate(parse(path)),
     back,
+    exit: () => back([]),
+    replace: replaceRoute,
+    section: sectionScreen,
     info: frame.info,
     toast: frame.toast,
     setHints: frame.setHints,
+    setHeading: frame.setHeading,
     isUnlocked,
     tourProgress,
+    ...overrides,
   };
-  if (!route.length) return titleScreen(ctx);
-  if (route[0] === 'menu') return menuScreen(ctx);
+}
+
+function sectionScreen(route, overrides) {
+  const item = menu.find((m) => m.id === route[0]);
   const factory = item && screenTypes[item.type];
-  return factory ? factory(ctx) : null;
+  return factory ? factory(makeCtx(route, overrides)) : null;
+}
+
+function build(route) {
+  if (!route.length) return titleScreen(makeCtx(route));
+  if (hubQuery.matches && isHubRoute(route)) return hubScreen(makeCtx(route));
+  if (route[0] === 'menu') return menuScreen(makeCtx(route));
+  return sectionScreen(route);
+}
+
+function replaceRoute(route) {
+  trail[histIndex] = keyOf(route);
+  history.replaceState({ i: histIndex }, '', urlOf(route));
+  if (current) current.route = route;
+  if (route[0] && route[0] !== 'menu') markVisited(route[0]);
 }
 
 function navigate(route) {
@@ -99,9 +127,9 @@ function navigate(route) {
   show(route, 'forward');
 }
 
-function back() {
+function back(target) {
   if (!current?.route.length) return;
-  const parent = parentOf(current.route);
+  const parent = target ?? parentOf(current.route);
   sfx.back();
   if (histIndex > 0 && trail[histIndex - 1] === keyOf(parent)) {
     history.back();
@@ -122,6 +150,11 @@ window.addEventListener('popstate', (e) => {
 async function show(route, dir, { instant = false } = {}) {
   if (busy) {
     pending = { route, dir };
+    return;
+  }
+  if (current?.screen.hub && hubQuery.matches && route.length && isHubRoute(route) && current.screen.route(route, dir)) {
+    current.route = route;
+    if (route[0] !== 'menu') markVisited(route[0]);
     return;
   }
   const screen = build(route);
@@ -180,6 +213,10 @@ function dispatch(action, meta = {}) {
   if (current.screen.handle?.(action, meta)) return;
   if (action === 'back') back();
 }
+
+hubQuery.addEventListener('change', () => {
+  if (current?.route.length) show(current.route, 'forward', { instant: true });
+});
 
 initInput(dispatch, {
   onAnyKey: () => {

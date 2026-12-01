@@ -1,8 +1,8 @@
 :root {
   --c-room: #050506;
   --c-ink: #eef5ff;
-  --c-ink-2: #bdd0e6;
-  --c-ink-3: #7189a8;
+  --c-ink-2: #d6e3f2;
+  --c-ink-3: #9db2cd;
   --c-cyan: #46d2ff;
   --c-cyan-2: #a6ecff;
   --c-blue: #2a7dff;
@@ -18,6 +18,7 @@
   --f-logo: 'Exo 2', 'Arial Black', sans-serif;
   --f-ui: 'Barlow Condensed', 'Arial Narrow', sans-serif;
   --f-body: 'Barlow Semi Condensed', 'Arial Narrow', sans-serif;
+  --f-read: 'Barlow', 'Barlow Semi Condensed', sans-serif;
   color-scheme: dark;
 }
 

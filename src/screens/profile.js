@@ -1,12 +1,12 @@
 import { createNav } from '../core/nav.js';
 import { helmet, icons } from '../ui/icons.js';
-import { chips, esc, pad2, paragraphs, scrollPanel, swapIn } from './util.js';
+import { esc, pad2, scrollPanel, swapIn } from './util.js';
 
 function section(s) {
   let html = `<p class="kicker">${esc(s.label)}</p><h2 class="detail-title">${esc(s.title || s.label)}</h2>`;
-  html += paragraphs(s.body);
+  html += (s.body || []).map((t, i) => `<p${i === 0 && s.lede ? ' class="lede"' : ''}>${esc(t)}</p>`).join('');
   if (s.facts) html += `<dl class="facts">${s.facts.map((f) => `<div><dt>${esc(f.label)}</dt><dd>${esc(f.value)}</dd></div>`).join('')}</dl>`;
-  if (s.tags) html += chips(s.tags, 'chip--lg');
+  if (s.tags) html += `<ul class="tag-grid">${s.tags.map((t, i) => `<li><b>${pad2(i + 1)}</b>${esc(t)}</li>`).join('')}</ul>`;
   if (s.stats)
     html += `<div class="stats">${s.stats
       .map(
