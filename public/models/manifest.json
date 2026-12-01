@@ -1,0 +1,119 @@
+{
+  "generated": "2026-12-01T13:19:59.778Z",
+  "maps": [
+    {
+      "id": "downtown",
+      "label": "Downtown",
+      "url": "models/map-downtown.glb",
+      "bytes": 4879492,
+      "tris": 176587,
+      "drawCalls": 96,
+      "credit": {
+        "title": "burnout 3 downtown",
+        "author": "amogusstrikesback2 (https://sketchfab.com/amogusstrikesback2)",
+        "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+        "source": "https://sketchfab.com/3d-models/burnout-3-downtown-ca751ee596574f3b8d07340157f4b51c"
+      }
+    }
+  ],
+  "cars": [
+    {
+      "id": "assassin-compact",
+      "label": "Assassin Compact",
+      "url": "models/car-assassin-compact.glb",
+      "bytes": 184932,
+      "tris": 5939,
+      "drawCalls": 45,
+      "credit": {
+        "title": "assassin compact (burnout 3)",
+        "author": "amogusstrikesback2 (https://sketchfab.com/amogusstrikesback2)",
+        "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+        "source": "https://sketchfab.com/3d-models/assassin-compact-burnout-3-2ddd80a4a76c4f45bda64c14dd0d18b4"
+      }
+    },
+    {
+      "id": "custom-compact",
+      "label": "Custom Compact",
+      "url": "models/car-custom-compact.glb",
+      "bytes": 181460,
+      "tris": 5812,
+      "drawCalls": 41,
+      "credit": {
+        "title": "custom compact (burnout 3)",
+        "author": "amogusstrikesback2 (https://sketchfab.com/amogusstrikesback2)",
+        "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+        "source": "https://sketchfab.com/3d-models/custom-compact-burnout-3-e24c99fdaa2d4ad9b69ac9b05932b34a"
+      }
+    },
+    {
+      "id": "modified-sports",
+      "label": "Modified Sports",
+      "url": "models/car-modified-sports.glb",
+      "bytes": 198100,
+      "tris": 6311,
+      "drawCalls": 46,
+      "credit": {
+        "title": "modified sports (burnout 3)",
+        "author": "amogusstrikesback2 (https://sketchfab.com/amogusstrikesback2)",
+        "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+        "source": "https://sketchfab.com/3d-models/modified-sports-burnout-3-0035f5efacc6472ebfeeb129e40fe4f1"
+      }
+    },
+    {
+      "id": "sport-type-1",
+      "label": "Sport Type 1",
+      "url": "models/car-sport-type-1.glb",
+      "bytes": 186444,
+      "tris": 5855,
+      "drawCalls": 46,
+      "credit": {
+        "title": "sport type 1 - burnout 3",
+        "author": "amogusstrikesback2 (https://sketchfab.com/amogusstrikesback2)",
+        "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+        "source": "https://sketchfab.com/3d-models/sport-type-1-burnout-3-755c90cd38c24132982c5997b781bbf6"
+      }
+    },
+    {
+      "id": "sport-type-2",
+      "label": "Sport Type 2",
+      "url": "models/car-sport-type-2.glb",
+      "bytes": 179748,
+      "tris": 5312,
+      "drawCalls": 43,
+      "credit": {
+        "title": "sport type 2 (burnout 3)",
+        "author": "amogusstrikesback2 (https://sketchfab.com/amogusstrikesback2)",
+        "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+        "source": "https://sketchfab.com/3d-models/sport-type-2-burnout-3-49f32c67738144d088ae9acfb9e774b6"
+      }
+    },
+    {
+      "id": "sports-prototype",
+      "label": "Sports Prototype",
+      "url": "models/car-sports-prototype.glb",
+      "bytes": 195240,
+      "tris": 5886,
+      "drawCalls": 45,
+      "credit": {
+        "title": "sports prototype (burnout 3)",
+        "author": "amogusstrikesback2 (https://sketchfab.com/amogusstrikesback2)",
+        "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+        "source": "https://sketchfab.com/3d-models/sports-prototype-burnout-3-40c703728283438aa20e76563abb061c"
+      }
+    },
+    {
+      "id": "tuned-muscle",
+      "label": "Tuned Muscle",
+      "url": "models/car-tuned-muscle.glb",
+      "bytes": 196160,
+      "tris": 4406,
+      "drawCalls": 33,
+      "credit": {
+        "title": "tuned muscle (burnout 3)",
+        "author": "amogusstrikesback2 (https://sketchfab.com/amogusstrikesback2)",
+        "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+        "source": "https://sketchfab.com/3d-models/tuned-muscle-burnout-3-a92cf04a5958480395ba0cfc1ecbd5f2"
+      }
+    }
+  ]
+}

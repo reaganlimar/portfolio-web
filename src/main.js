@@ -1,5 +1,6 @@
 import './styles/base.css';
 import './styles/crt.css';
+import './styles/stage.css';
 import './styles/frame.css';
 import './styles/screens.css';
 
@@ -7,7 +8,7 @@ import { menu } from './config/menu.js';
 import { defaultScene } from './config/scenes.js';
 import * as content from './content/portfolio.js';
 import { isMuted, onMuteChange, setMuted, sfx, unlockAudio } from './core/audio.js';
-import { createBackground } from './core/background.js';
+import { createBackdrop } from './core/backdrop.js';
 import { createCRT } from './core/crt.js';
 import { initInput } from './core/input.js';
 import { initLens } from './core/lens.js';
@@ -19,7 +20,7 @@ const $ = (s) => document.querySelector(s);
 const hubQuery = window.matchMedia('(min-aspect-ratio: 8/5) and (min-height: 600px)');
 const settle = (promise, ms) => Promise.race([promise, new Promise((r) => setTimeout(r, ms))]);
 
-const bg = createBackground($('#bg-canvas'), $('#bg-media'));
+const bg = createBackdrop({ flatCanvas: $('#bg-canvas'), mediaHost: $('#bg-media'), stageCanvas: $('#bg-stage'), statusHost: $('.sys-controls') });
 const crt = createCRT({ screen: $('#screen'), crt: $('#crt'), noise: $('#fx-noise'), dip: $('#fx-dip') });
 const frame = createFrame($('#ui'), { onAction: (a) => dispatch(a) });
 initLens($('#warp'));
@@ -150,6 +151,7 @@ async function show(route, dir, { instant = false } = {}) {
   frame.setHeading(screen.heading);
   frame.setHints(screen.hints);
   frame.info('');
+  bg.setMode(screen.mode || 'screen');
   bg.setScene(screen.scene || defaultScene);
   frame.stage.replaceChildren();
   current = { route, screen };

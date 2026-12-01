@@ -1,0 +1,12 @@
+{
+  "maps": [
+    {
+      "id": "downtown",
+      "label": "Downtown",
+      "file": "burnout_3_downtown.glb",
+      "scale": 100,
+      "center": [-2560, 880],
+      "radius": 850
+    }
+  ]
+}

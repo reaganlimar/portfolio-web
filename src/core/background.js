@@ -571,13 +571,18 @@ export function createBackground(canvas, mediaHost) {
   ro.observe(canvas);
   resize();
 
+  // Paused while the 3D backdrop covers this canvas.
+  let paused = false;
+  const resume = () => {
+    if (running || paused || document.hidden) return;
+    running = true;
+    last = 0;
+    requestAnimationFrame(frame);
+  };
+
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) running = false;
-    else if (!running) {
-      running = true;
-      last = 0;
-      requestAnimationFrame(frame);
-    }
+    else resume();
   });
 
   return {
@@ -588,6 +593,14 @@ export function createBackground(canvas, mediaHost) {
     setScene,
     boost(amount = 1) {
       boost = Math.max(boost, amount);
+    },
+    pause() {
+      paused = true;
+      running = false;
+    },
+    resume() {
+      paused = false;
+      resume();
     },
   };
 }

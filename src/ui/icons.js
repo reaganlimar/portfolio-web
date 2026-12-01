@@ -10,6 +10,7 @@ export const icons = {
   sound: stroke('M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12'),
   mute: stroke('M4 9v6h4l5 4V5L8 9zM16 9l5 6M21 9l-5 6'),
   expand: stroke('M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'),
+  car: stroke('M3 15.5V13l2.2-4.6C5.6 7.6 6.3 7 7.2 7h9.6c.9 0 1.6.6 2 1.4L21 13v2.5M3.5 12.6h17M9 16.5h6M7 18.6a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 18.6a2 2 0 1 0 0-4 2 2 0 0 0 0 4z'),
 };
 
 export const pad = {

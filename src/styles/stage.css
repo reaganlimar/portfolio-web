@@ -1,0 +1,79 @@
+/* 3D backdrop canvas: fades in over the 2D background once the track and car are ready. */
+.bg-stage {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1.2s ease;
+}
+
+.bg-stage.is-on {
+  opacity: 1;
+}
+
+/* Loading indicator that becomes the car switcher, next to Sound / Full screen. */
+.stage-btn {
+  position: relative;
+}
+
+.stage-btn:disabled {
+  cursor: default;
+}
+
+.stage-btn.is-loading {
+  color: #7f93ad;
+}
+
+.stage-btn__bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--u) * 0.1);
+  height: calc(var(--u) * 0.28);
+  background: rgba(90, 180, 255, 0.16);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.stage-btn__bar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform-origin: left;
+  transform: scaleX(var(--p, 0));
+  background: var(--c-cyan);
+  box-shadow: 0 0 calc(var(--u) * 0.5) var(--c-cyan);
+  transition: transform 0.2s;
+}
+
+.stage-btn.is-loading .stage-btn__bar {
+  opacity: 1;
+}
+
+/* Credit for the CC BY 4.0 models, shown on the title screen while they are on screen. */
+.title-models {
+  display: none;
+  margin: calc(var(--u) * 0.7) 0 0;
+  font: 500 calc(var(--u) * 1.35) / 1.2 var(--f-body);
+  letter-spacing: 0.03em;
+  color: #8ea3bf;
+}
+
+.has-stage .title-models {
+  display: block;
+}
+
+.title-models a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.title-models a:hover,
+.title-models a:focus-visible {
+  color: #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bg-stage {
+    transition: none;
+  }
+}

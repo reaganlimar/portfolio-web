@@ -30,11 +30,15 @@ export function titleScreen(ctx) {
           <div class="title-logo">${logoMarkup()}</div>
           <button class="title-start" type="button">Press START button to continue</button>
           <div class="title-band title-band--bottom">
-            <p class="title-copy">${esc(owner.copyright)}</p>
+            <div>
+              <p class="title-copy">${esc(owner.copyright)}</p>
+              <p class="title-models">${esc(owner.modelCredit.text)} <a href="${esc(owner.modelCredit.href)}" target="_blank" rel="noopener">${esc(owner.modelCredit.author)}</a> · ${esc(owner.modelCredit.license)}</p>
+            </div>
           </div>
         </div>`;
       root = stage.firstElementChild;
       root.addEventListener('click', start);
+      root.querySelector('.title-models a').addEventListener('click', (e) => e.stopPropagation());
       root.querySelector('.title-start').focus({ preventScroll: true });
     },
     handle(action) {

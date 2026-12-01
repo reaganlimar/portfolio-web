@@ -7,6 +7,13 @@ export const owner = {
   credit: 'A Reagan Limar Production',
   creditSub: 'in association with caffeine and late nights',
   copyright: `© ${new Date().getFullYear()} Reagan Reginald Limar. All rights reserved.`,
+  // Attribution for the 3D track and car models (required by their CC BY 4.0 licence).
+  modelCredit: {
+    text: '3D models:',
+    author: 'amogusstrikesback2 (Sketchfab)',
+    href: 'https://sketchfab.com/amogusstrikesback2',
+    license: 'CC BY 4.0',
+  },
 };
 
 export const profile = {
