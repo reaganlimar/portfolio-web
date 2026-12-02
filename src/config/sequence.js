@@ -33,10 +33,9 @@ const looks = {
     fog: ['#c8d8e4', 220, 1300],
     clouds: 1,
     backdrop: 0.35,
-    grade: { saturation: 1.14, contrast: 1.12, tint: '#ffd7a0', tintAmt: 0.04, bloom: 0.3 },
+    grade: { saturation: 1.08, contrast: 0.98, tint: '#ffd7a0', tintAmt: 0.04, bloom: 0.3 },
   },
   golden: {
-    baked: 1.7,
     cover: { amount: 0.2, sky: '#d0a070' },
     sky: ['#4f7fc0', '#a4c0de', '#e6e2d2'],
     sun: [200, 48],
@@ -46,10 +45,9 @@ const looks = {
     fog: ['#d4d3c8', 160, 950],
     clouds: 0.8,
     backdrop: 0.4,
-    grade: { saturation: 1.1, contrast: 1.1, tint: '#ffcf90', tintAmt: 0.05, bloom: 0.34 },
+    grade: { saturation: 1.12, contrast: 0.98, tint: '#ffcf90', tintAmt: 0.05, bloom: 0.34 },
   },
   winter: {
-    baked: 1.5,
     cover: { amount: 0.15, sky: '#9aa4b0', ground: '#303438' },
     sky: ['#6f8aab', '#b3c2d2', '#e0e3e6'],
     sun: [160, 32],
@@ -59,10 +57,9 @@ const looks = {
     fog: ['#c6ccd2', 140, 850],
     clouds: 1,
     backdrop: 0.5,
-    grade: { saturation: 0.98, contrast: 1.1, tint: '#c8d8ff', tintAmt: 0.03, bloom: 0.26 },
+    grade: { saturation: 1.0, contrast: 0.98, tint: '#c8d8ff', tintAmt: 0.03, bloom: 0.26 },
   },
   silver: {
-    baked: 1.6,
     cover: { amount: 0.3 },
     sky: ['#3570c4', '#8cb4e2', '#dce8f0'],
     sun: [250, 50],
@@ -72,7 +69,7 @@ const looks = {
     fog: ['#bfd2e0', 240, 1500],
     clouds: 0.9,
     backdrop: 0.3,
-    grade: { saturation: 1.12, contrast: 1.1, tint: '#ffe0b0', tintAmt: 0.03, bloom: 0.28 },
+    grade: { saturation: 1.12, contrast: 0.98, tint: '#ffe0b0', tintAmt: 0.03, bloom: 0.28 },
   },
   downtown: {
     cover: { amount: 0.55, sky: '#c89060' },
@@ -84,7 +81,7 @@ const looks = {
     fog: ['#c4cfd8', 160, 950],
     clouds: 0.9,
     backdrop: 0.4,
-    grade: { saturation: 1.06, contrast: 1.12, tint: '#ffd8a8', tintAmt: 0.04, bloom: 0.32 },
+    grade: { saturation: 1.08, contrast: 0.98, tint: '#ffd8a8', tintAmt: 0.04, bloom: 0.32 },
   },
   alpine: {
     cover: { amount: 1, sky: '#c09a78', ground: '#3a3430', hemi: 0.8, sun: 0.12 },
@@ -96,7 +93,7 @@ const looks = {
     fog: ['#d2dce8', 260, 1800],
     clouds: 0.9,
     backdrop: 0.25,
-    grade: { saturation: 1.06, contrast: 1.12, tint: '#fff0d8', tintAmt: 0.03, bloom: 0.3 },
+    grade: { saturation: 1.08, contrast: 0.98, tint: '#fff0d8', tintAmt: 0.03, bloom: 0.3 },
   },
 };
 
@@ -117,9 +114,6 @@ const paths = {
   // Approach, the western tunnel bore, and out to the interchange.
   alpineTunnel: [[1430, 280], [1448, 318], [1466, 352], [1481, 383], [1496, 409], [1518, 440], [1540, 465], [1552, 480], [1564, 494], [1580, 516], [1590, 541], [1600, 566], [1606.5, 585], [1613, 615], [1620, 650]],
 };
-
-// The market street sits in the open, so it needs less lift than the street under the deck.
-looks.goldenMarket = { ...looks.golden, baked: 1.3 };
 
 export const sequence = {
   manifest: 'models/manifest.json',
@@ -301,7 +295,7 @@ export const sequence = {
       y: 15.8,
       path: paths.goldenMarket,
       duration: 2.33,
-      look: looks.goldenMarket,
+      look: looks.golden,
       blur: 0.45,
       transition: 'cut',
       cars: [],

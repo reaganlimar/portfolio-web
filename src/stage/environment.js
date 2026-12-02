@@ -6,20 +6,105 @@ import * as THREE from 'three';
 
 // The tracks carry the game's own pre-baked lighting as vertex colours, stored PS2-style at half
 // range (0x80 = full brightness, so they read 0..0.5 here). Those meshes are drawn unlit with the
-// colours doubled in the PS2's gamma space, as the console did; this is what gives tunnels,
-// underpasses and building shadows their original shading. Meshes without baked colours fall
-// back to simple Lambert lighting from the scene's sun and sky.
-const PS2_GAMMA = 2.2;
-const prelit = new WeakSet();
-function expandPrelight(geometry) {
-  if (prelit.has(geometry)) return;
-  prelit.add(geometry);
-  const c = geometry.attributes.color;
-  const n = c.count;
-  for (let i = 0; i < n; i++) {
-    c.setXYZ(i, Math.min(2, (2 * c.getX(i)) ** PS2_GAMMA), Math.min(2, (2 * c.getY(i)) ** PS2_GAMMA), Math.min(2, (2 * c.getZ(i)) ** PS2_GAMMA));
+// colours doubled back up (`prelight`: gain and gamma, see applyPrelight); this is what gives
+// tunnels, underpasses and building shadows their original shading. Meshes without baked colours
+// fall back to simple Lambert lighting from the scene's sun and sky.
+//
+// Some surfaces lost their textures in the rip (they all use the catch-all "Merged_materials"):
+// - sign boards (the chevron group) are removed: they have no texture coordinates to re-skin;
+// - everything else gets a plain plaster/concrete texture projected in world space, tinted per
+//   map, so it reads as an ordinary wall instead of a blank white slab.
+
+let plaster = null;
+function plasterTexture() {
+  if (plaster) return plaster;
+  const S = 256;
+  const c = document.createElement('canvas');
+  c.width = c.height = S;
+  const g = c.getContext('2d');
+  const img = g.createImageData(S, S);
+  // Value noise at a few scales: soft blotches plus fine grain, with faint panel joints.
+  const rnd = (x, y, seed) => {
+    const v = Math.sin(x * 127.1 + y * 311.7 + seed * 74.7) * 43758.5453;
+    return v - Math.floor(v);
+  };
+  const noise = (x, y, cell, seed) => {
+    const n = S / cell;
+    const fx = x / cell;
+    const fy = y / cell;
+    const ix = Math.floor(fx);
+    const iy = Math.floor(fy);
+    const sx = (fx - ix) ** 2 * (3 - 2 * (fx - ix));
+    const sy = (fy - iy) ** 2 * (3 - 2 * (fy - iy));
+    const at = (a, b) => rnd(((a % n) + n) % n, ((b % n) + n) % n, seed);
+    return (at(ix, iy) * (1 - sx) + at(ix + 1, iy) * sx) * (1 - sy) + (at(ix, iy + 1) * (1 - sx) + at(ix + 1, iy + 1) * sx) * sy;
+  };
+  for (let y = 0; y < S; y++) {
+    for (let x = 0; x < S; x++) {
+      let v = 0.78 + (noise(x, y, 64, 1) - 0.5) * 0.12 + (noise(x, y, 16, 2) - 0.5) * 0.08 + (rnd(x, y, 3) - 0.5) * 0.06;
+      if (y % 128 < 2 || x % 128 < 2) v -= 0.07;
+      const k = Math.max(0, Math.min(255, Math.round(v * 255)));
+      const i = (y * S + x) * 4;
+      img.data[i] = img.data[i + 1] = img.data[i + 2] = k;
+      img.data[i + 3] = 255;
+    }
   }
-  c.needsUpdate = true;
+  g.putImageData(img, 0, 0);
+  plaster = new THREE.CanvasTexture(c);
+  plaster.wrapS = plaster.wrapT = THREE.RepeatWrapping;
+  plaster.colorSpace = THREE.SRGBColorSpace;
+  return plaster;
+}
+
+// Texture by world position (no UVs needed): one tile per 4 m, blended across the three axes.
+function worldTextured(mat, tex) {
+  mat.onBeforeCompile = (sh) => {
+    sh.uniforms.triTex = { value: tex };
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vTriPos;\nvarying vec3 vTriN;')
+      .replace('#include <project_vertex>', '#include <project_vertex>\nvTriPos = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvTriN = mat3(modelMatrix) * normal;');
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform sampler2D triTex;\nvarying vec3 vTriPos;\nvarying vec3 vTriN;')
+      .replace(
+        '#include <map_fragment>',
+        `#include <map_fragment>
+        vec3 tw = abs(vTriN) + 1e-4; tw = tw * tw * tw * tw; tw /= tw.x + tw.y + tw.z;
+        vec3 tp = vTriPos * 0.25;
+        vec3 tc = texture2D(triTex, tp.zy).rgb * tw.x + texture2D(triTex, tp.xz).rgb * tw.y + texture2D(triTex, tp.xy).rgb * tw.z;
+        diffuseColor.rgb *= tc;`,
+      );
+  };
+  mat.customProgramCacheKey = () => 'world-plaster';
+}
+
+// Baked vertex colours -> light level: floor + (1 - floor) * (gain * c) ^ gamma. The floor keeps
+// shadows dim but readable (and coloured by their textures), as on the PS2. The raw values are
+// kept so the curve can be changed later.
+const rawColors = new WeakMap();
+export function applyPrelight(geometries, gain, gamma, floor = 0) {
+  const f = (v) => floor + (1 - floor) * Math.min(2, (gain * v) ** gamma);
+  for (const geo of geometries) {
+    const c = geo.attributes.color;
+    let raw = rawColors.get(geo);
+    if (!raw) {
+      raw = new Float32Array(c.count * 3);
+      for (let i = 0; i < c.count; i++) {
+        raw[i * 3] = c.getX(i);
+        raw[i * 3 + 1] = c.getY(i);
+        raw[i * 3 + 2] = c.getZ(i);
+      }
+      rawColors.set(geo, raw);
+      // Normalised integer storage can't hold values above 1: switch to floats.
+      if (c.normalized || !(c.array instanceof Float32Array) || c.itemSize !== 3) {
+        geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(c.count * 3), 3));
+      }
+    }
+    const out = geo.attributes.color;
+    for (let i = 0; i < out.count; i++) {
+      out.setXYZ(i, f(raw[i * 3]), f(raw[i * 3 + 1]), f(raw[i * 3 + 2]));
+    }
+    out.needsUpdate = true;
+  }
 }
 
 export function prepareTrack(root, tier) {
@@ -27,15 +112,24 @@ export function prepareTrack(root, tier) {
   const water = [];
   const signs = [];
   const baked = [];
+  const plain = []; // untextured, re-skinned with plaster
+  const prelit = new Set();
   const swapped = new Map();
   const disposed = new Set();
+  const blankSigns = [];
   root.traverse((o) => {
     if (!o.isMesh) return;
     o.updateMatrix();
     o.matrixAutoUpdate = false;
     const src = o.material;
     const group = src.userData.group || 'unit';
+    if (group === 'chevron' && !src.map) {
+      blankSigns.push(o);
+      return;
+    }
     const hasColors = !!o.geometry.attributes.color;
+    const untextured = !src.map && group === 'unit';
+    if (untextured && !o.geometry.attributes.normal) o.geometry.computeVertexNormals();
     // A material can be shared by meshes with and without baked colours: keep one copy of each.
     const key = `${src.uuid}:${hasColors}`;
     let mat = swapped.get(key);
@@ -54,8 +148,6 @@ export function prepareTrack(root, tier) {
         mat = new THREE.MeshBasicMaterial({ map: src.map, color: 0x000000, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
       } else if (hasColors) {
         mat = new THREE.MeshBasicMaterial({ ...common, color: 0xffffff });
-        // Surfaces whose texture is missing from the rip would glare plain white: show them as concrete grey.
-        mat.userData.shade = src.map ? 1 : 0.5;
         baked.push(mat);
         if (group === 'water') water.push(mat);
       } else {
@@ -63,20 +155,29 @@ export function prepareTrack(root, tier) {
         if (group === 'water') water.push(mat);
         if (group === 'chevron') signs.push(mat);
       }
+      if (untextured) {
+        worldTextured(mat, plasterTexture());
+        plain.push(mat);
+      }
       mat.name = src.name;
       mat.userData.group = group;
+      mat.userData.untextured = untextured;
       swapped.set(key, mat);
       disposed.add(src);
     }
-    if (hasColors && group !== 'backdrop' && group !== 'shade') expandPrelight(o.geometry);
+    if (hasColors && group !== 'backdrop' && group !== 'shade') prelit.add(o.geometry);
     o.material = mat;
     o.receiveShadow = tier.shadows && group !== 'backdrop';
     if (group === 'backdrop') o.renderOrder = -1;
   });
+  for (const o of blankSigns) {
+    o.removeFromParent();
+    o.geometry.dispose();
+    disposed.add(o.material);
+  }
   disposed.forEach((m) => m.dispose());
-  return { backdrop, water, signs, baked };
+  return { backdrop, water, signs, baked, plain, prelit: [...prelit], prelight: null };
 }
-
 
 // ---------- sky ----------
 
@@ -157,7 +258,7 @@ export function createWorld(scene) {
   const sunDir = new THREE.Vector3(0, 0.5, 1).normalize();
   const fogColor = new THREE.Color();
   const white = new THREE.Color(1, 1, 1);
-  let parts = { backdrop: [], water: [], signs: [], baked: [] };
+  let parts = { backdrop: [], water: [], signs: [], baked: [], plain: [] };
   let backdropMix = 0.5;
   // Daylight values from the scene's look, and what they become under a roof (tunnels, decks).
   const base = { sky: new THREE.Color(), ground: new THREE.Color(), hemi: 1, sun: 1 };
@@ -169,7 +270,7 @@ export function createWorld(scene) {
     sunDir,
     // The prepared track now on screen (see prepareTrack).
     setTrack(p) {
-      parts = p || { backdrop: [], water: [], signs: [], baked: [] };
+      parts = p || { backdrop: [], water: [], signs: [], baked: [], plain: [] };
       for (const m of parts.backdrop) m.color.copy(white).lerp(fogColor, backdropMix);
     },
     // look: { sky: [top, mid, low], sun: [azimuth deg (0 = +z, 90 = +x), elevation deg], sunColor, sunIntensity,
@@ -207,8 +308,18 @@ export function createWorld(scene) {
       backdropMix = look.backdrop ?? 0.45;
       for (const m of parts.backdrop) m.color.copy(white).lerp(fogColor, backdropMix);
       for (const m of parts.signs) m.emissiveIntensity = 0;
-      // Overall level of the baked track lighting for this scene (1 = as the game stored it).
-      for (const m of parts.baked) m.color.setScalar((look.baked ?? 1) * (m.userData.shade ?? 1));
+      // Baked track lighting: the curve (once per map) and this scene's overall level.
+      const [gain, gamma, floor] = look.prelight ?? [2, 1.6, 0.06];
+      if (parts.prelit && String(parts.prelight) !== String([gain, gamma, floor])) {
+        applyPrelight(parts.prelit, gain, gamma, floor);
+        parts.prelight = [gain, gamma, floor];
+      }
+      for (const m of parts.baked) m.color.setScalar(look.baked ?? 1);
+      // Surfaces whose texture was lost: tinted plaster.
+      for (const m of parts.plain ?? []) {
+        m.color.set(look.plain ?? '#b8b2a6');
+        if (m.vertexColors) m.color.multiplyScalar(look.baked ?? 1);
+      }
     },
     // k: 0 = open sky, 1 = fully under a roof.
     setCover(k) {

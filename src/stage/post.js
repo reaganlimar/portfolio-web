@@ -57,8 +57,8 @@ const GradeShader = {
     tDiffuse: { value: null },
     tint: { value: new THREE.Color(1, 1, 1) },
     tintAmt: { value: 0 },
-    saturation: { value: 1.04 },
-    contrast: { value: 1.1 },
+    saturation: { value: 1.08 },
+    contrast: { value: 0.98 },
     vignette: { value: 0.45 },
     flash: { value: 0 },
   },
@@ -79,12 +79,13 @@ const GradeShader = {
     }`,
 };
 
-// Runs after the sRGB output pass: ordered dither down to 5 bits per channel, mixed in lightly.
+// Runs after the sRGB output pass, in display space: lifts the blacks the way the PS2's TV output
+// did (its darkest shadows sit well above black), then ordered dither down to 5 bits per channel.
 const DitherShader = {
-  uniforms: { tDiffuse: { value: null }, amount: { value: 0.5 } },
+  uniforms: { tDiffuse: { value: null }, amount: { value: 0.5 }, lift: { value: 0.015 } },
   vertexShader,
   fragmentShader: /* glsl */ `
-    uniform sampler2D tDiffuse; uniform float amount; varying vec2 vUv;
+    uniform sampler2D tDiffuse; uniform float amount; uniform float lift; varying vec2 vUv;
     float bayer(vec2 p) {
       vec2 q = mod(floor(p), 4.0);
       int i = int(q.x + q.y * 4.0);
@@ -93,6 +94,7 @@ const DitherShader = {
     }
     void main() {
       vec3 c = texture2D(tDiffuse, vUv).rgb;
+      c = c * (1.0 - lift) + lift;
       vec3 q = floor(c * 31.0 + 0.5 + bayer(gl_FragCoord.xy) * 0.9) / 31.0;
       gl_FragColor = vec4(mix(c, q, amount), 1.0);
     }`,
@@ -135,10 +137,11 @@ export function createPost(renderer, scene, camera, tier) {
       composer.setSize(w, h);
       bloom.resolution.set(w / 2, h / 2);
     },
-    // look: per-scene grade { saturation, contrast, tint: '#hex', tintAmt, bloom }
+    // look: per-scene grade { saturation, contrast, tint: '#hex', tintAmt, bloom, lift }
     apply(look = {}) {
-      grade.uniforms.saturation.value = look.saturation ?? 1.04;
-      grade.uniforms.contrast.value = look.contrast ?? 1.1;
+      grade.uniforms.saturation.value = look.saturation ?? 1.08;
+      grade.uniforms.contrast.value = look.contrast ?? 0.98;
+      dither.uniforms.lift.value = look.lift ?? 0.015;
       grade.uniforms.tint.value.set(look.tint ?? '#ffffff');
       grade.uniforms.tintAmt.value = look.tintAmt ?? 0;
       bloom.strength = look.bloom ?? 0.32;
