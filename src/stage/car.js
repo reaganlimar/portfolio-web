@@ -88,7 +88,9 @@ function spring(state, target, dt, stiffness, damping) {
   return state.x;
 }
 
-export function createCar(gltf, entry, { unitScale, tier, overrides = {} }) {
+// width: if given, the car is scaled so its body is this wide (used to fill the lane).
+// beams: real head/brake lights (costly per light); off, the lamps are glow sprites only.
+export function createCar(gltf, entry, { unitScale, tier, width, overrides = {}, beams: realBeams = true }) {
   const model = gltf.scene;
   const fit = new THREE.Group();
   fit.add(model);
@@ -111,6 +113,11 @@ export function createCar(gltf, entry, { unitScale, tier, overrides = {} }) {
   if (overrides.forward === '-z') fit.rotation.y += Math.PI;
   root.updateMatrixWorld(true);
   boxOf(solid, box);
+  if (width) {
+    fit.scale.multiplyScalar(width / (box.max.x - box.min.x));
+    root.updateMatrixWorld(true);
+    boxOf(solid, box);
+  }
   const center = box.getCenter(new THREE.Vector3());
   fit.position.set(-center.x, -box.min.y, -center.z);
   root.updateMatrixWorld(true);
@@ -136,16 +143,19 @@ export function createCar(gltf, entry, { unitScale, tier, overrides = {} }) {
   for (const list of corners.values()) {
     const still = list.filter((m) => !isBlur(m));
     boxOf(still.length ? still : list, tmpBox);
+    // steer (yaw, front wheels only) -> pivot (spin)
+    const steer = new THREE.Group();
+    tmpBox.getCenter(steer.position);
     const pivot = new THREE.Group();
-    tmpBox.getCenter(pivot.position);
+    steer.add(pivot);
     const radius = Math.max(0.15, (tmpBox.max.y - tmpBox.min.y) / 2);
-    wheelsGroup.add(pivot);
-    pivot.updateMatrixWorld(true);
+    wheelsGroup.add(steer);
+    steer.updateMatrixWorld(true);
     for (const m of list) pivot.attach(m);
-    wheels.push({ pivot, radius, still, blur: list.filter(isBlur) });
+    wheels.push({ steer, pivot, radius, front: steer.position.z > 0, still, blur: list.filter(isBlur) });
   }
   const rigged = wheels.length >= 2;
-  const axle = rigged ? wheels.reduce((a, w) => a + w.pivot.position.y, 0) / wheels.length : size.y * 0.3;
+  const axle = rigged ? wheels.reduce((a, w) => a + w.steer.position.y, 0) / wheels.length : size.y * 0.3;
   chassis.position.set(0, axle, 0);
   chassis.updateMatrixWorld(true);
   for (const m of meshes) if (!wheelMeshes.includes(m)) chassis.attach(m);
@@ -183,39 +193,50 @@ export function createCar(gltf, entry, { unitScale, tier, overrides = {} }) {
     }
   }
 
-  // 4. Lights. Positions are fractions of the car's size; overrides come from config/stage.js.
+  // 4. Lights. Each lamp is given as [x, y] fractions of the car's width (from the centre line)
+  // and height (from the road), calibrated per car in config/stage.js. The depth is found by
+  // casting a ray onto the body there, so the glow sits on the lamp's actual surface.
   const L = size.z;
   const W = size.x;
   const H = size.y;
-  const lights = { head: [0.28, 0.56, 0.13], tail: [0.36, 0.64, 0.05], ...overrides };
-  const glow = glowTexture();
-  const sprite = (color, scale) => {
-    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, color, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false }));
-    s.scale.setScalar(scale);
-    return s;
+  const k = L / 4.4;
+  const lights = { head: [0.3, 0.48], tail: [0.36, 0.58], ...overrides };
+  root.updateMatrixWorld(true);
+  const body = meshes.filter((m) => !wheelMeshes.includes(m) && !isBlur(m));
+  const ray = new THREE.Raycaster();
+  const lamp = ([fx, fy], side, dir) => {
+    const x = side * fx * W;
+    const y = fy * H;
+    ray.set(new THREE.Vector3(x, y, dir * (L + 5)), new THREE.Vector3(0, 0, -dir));
+    const hit = ray.intersectObjects(body, false)[0];
+    const z = hit ? hit.point.z : dir > 0 ? box.max.z : box.min.z;
+    return new THREE.Vector3(x, y - axle, z + dir * 0.05 * k);
   };
+  const glow = glowTexture();
+  const sprite = (color) => new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, color, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false }));
   const headGlow = [];
   const tailGlow = [];
+  const beams = [];
   for (const side of [-1, 1]) {
-    const h = sprite(0xfff4dc, 0.9);
-    h.position.set(side * W * lights.head[0], H * lights.head[1] - axle, box.max.z - L * lights.head[2] + 0.12);
+    const headAt = lamp(lights.head, side, 1);
+    const h = sprite(0xfff4dc);
+    h.position.copy(headAt);
     chassis.add(h);
     headGlow.push(h);
-    const t = sprite(0xff2a14, 0.55);
-    t.position.set(side * W * lights.tail[0], H * lights.tail[1] - axle, box.min.z + L * lights.tail[2] - 0.08);
+    if (realBeams) {
+      const spot = new THREE.SpotLight(0xfff1d6, 0, 46 * k, 0.5, 0.65, 1.4);
+      spot.position.copy(headAt);
+      spot.target.position.set(headAt.x * 1.4, -axle, headAt.z + 18 * k);
+      chassis.add(spot, spot.target);
+      beams.push(spot);
+    }
+    const t = sprite(0xff2a14);
+    t.position.copy(lamp(lights.tail, side, -1));
     chassis.add(t);
     tailGlow.push(t);
   }
-  const beams = [];
-  for (const side of [-1, 1]) {
-    const spot = new THREE.SpotLight(0xfff1d6, 0, 46, 0.5, 0.65, 1.4);
-    spot.position.set(side * W * 0.3, H * 0.5 - axle, box.max.z - 0.2);
-    spot.target.position.set(side * 1.2, -axle, box.max.z + 18);
-    chassis.add(spot, spot.target);
-    beams.push(spot);
-  }
-  const brakeLight = new THREE.PointLight(0xff2010, 0, 6, 2);
-  brakeLight.position.set(0, H * 0.45 - axle, box.min.z - 0.6);
+  const brakeLight = realBeams ? new THREE.PointLight(0xff2010, 0, 6 * k, 2) : new THREE.Object3D();
+  brakeLight.position.set(0, tailGlow[0].position.y, box.min.z - 0.6 * k);
   chassis.add(brakeLight);
 
   const blob = new THREE.Mesh(
@@ -233,6 +254,7 @@ export function createCar(gltf, entry, { unitScale, tier, overrides = {} }) {
   const pitch = { x: 0, v: 0 };
   const roll = { x: 0, v: 0 };
   const heave = { x: 0, v: 0 };
+  const lean = { x: 0, v: 0 };
   let brake = 0;
   let rev = 0;
   let nextRev = 4 + Math.random() * 4;
@@ -277,10 +299,21 @@ export function createCar(gltf, entry, { unitScale, tier, overrides = {} }) {
       heave.v = 0;
       rev = Math.max(rev, 0.8);
     },
-    // motion: { ds: metres travelled this frame, speed m/s, accel m/s^2 }
+    // Snap the springs to rest (used when a car is re-placed for a new shot).
+    settle() {
+      for (const s of [pitch, roll, heave, lean]) s.x = s.v = 0;
+      brake = 0;
+    },
+    // motion: { ds: metres travelled this frame, speed m/s, accel m/s^2,
+    //           lat: sideways acceleration m/s^2 (+ = pushed to the car's right), steer: front wheel angle (rad) }
     update(dt, t, motion, idle, camera) {
-      const { ds = 0, speed = 0, accel = 0 } = motion;
-      for (const w of wheels) w.pivot.rotation.x += ds / w.radius;
+      const { ds = 0, speed = 0, accel = 0, lat = 0, steer = 0 } = motion;
+      for (const w of wheels) {
+        w.pivot.rotation.x += ds / w.radius;
+        if (w.front) w.steer.rotation.y = steer;
+      }
+      // Body roll: the car leans away from the turn.
+      spring(lean, THREE.MathUtils.clamp(lat * 0.0045, -0.07, 0.07), dt, 60, 6);
       const fast = Math.abs(speed) > 9;
       for (const w of wheels) {
         if (!w.blur.length) continue;
@@ -305,7 +338,7 @@ export function createCar(gltf, entry, { unitScale, tier, overrides = {} }) {
       spring(heave, -Math.abs(pitch.x) * 0.35, dt, 80, 6);
       const shake = idle ? (0.0009 + rev * 0.0022) * Math.sin(t * 2 * Math.PI * 23) : 0;
       chassis.rotation.x = pitch.x;
-      chassis.rotation.z = roll.x + (idle ? Math.sin(t * 1.3) * 0.0015 : 0);
+      chassis.rotation.z = roll.x + lean.x + (idle ? Math.sin(t * 1.3) * 0.0015 : 0);
       chassis.position.y = axle + heave.x + shake;
 
       flash = Math.max(0, flash - dt * 2.2);
@@ -317,11 +350,11 @@ export function createCar(gltf, entry, { unitScale, tier, overrides = {} }) {
       const tailLevel = 0.32 + brake * 0.9;
       for (const s of tailGlow) {
         s.material.opacity = Math.min(1, tailLevel) * facing(s, -1);
-        s.scale.setScalar(0.42 + brake * 0.3);
+        s.scale.setScalar((0.34 + brake * 0.26) * k);
       }
       for (const s of headGlow) {
         s.material.opacity = Math.min(1, headOn + flash * 0.6) * facing(s, 1);
-        s.scale.setScalar(0.62 + flash * 0.8);
+        s.scale.setScalar((0.5 + flash * 0.7) * k);
       }
       brakeLight.intensity = brake * 5;
     },

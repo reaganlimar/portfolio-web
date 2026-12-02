@@ -1,12 +1,10 @@
 {
   "maps": [
-    {
-      "id": "downtown",
-      "label": "Downtown",
-      "file": "burnout_3_downtown.glb",
-      "scale": 100,
-      "center": [-2560, 880],
-      "radius": 850
-    }
+    { "id": "waterfront", "label": "Waterfront", "file": "burnout_3_waterfront.glb", "scale": 100, "areas": [[1550, 660, 560]] },
+    { "id": "golden-city", "label": "Golden City", "file": "burnout_3_golden_city.glb", "scale": 100, "areas": [[1330, 1600, 340], [1810, 1390, 280]] },
+    { "id": "winter-city", "label": "Winter City", "file": "burnout_3_winter_city.glb", "scale": 100, "areas": [[2850, 360, 460]] },
+    { "id": "silver-lake", "label": "Silver Lake", "file": "burnout_3_-_silver_lake.glb", "scale": 100, "areas": [[4660, 1470, 320], [4270, 2000, 360]] },
+    { "id": "downtown", "label": "Downtown", "file": "burnout_3_downtown.glb", "scale": 100, "areas": [[-2200, 905, 480]] },
+    { "id": "alpine", "label": "Alpine", "file": "burnout_3_alpine.glb", "scale": 100, "areas": [[1480, 380, 420], [1650, 760, 380], [1080, 980, 320]] }
   ]
 }

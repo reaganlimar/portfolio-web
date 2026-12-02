@@ -19,7 +19,7 @@ import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer';
 import sharp from 'sharp';
 
 const args = Object.fromEntries(
-  process.argv.slice(2).reduce((acc, a, i, all) => (a.startsWith('--') ? [...acc, [a.slice(2), all[i + 1]]] : acc), []),
+  process.argv.slice(2).reduce((acc, a, i, all) => (a.startsWith("--") ? [...acc, [a.slice(2), all[i + 1] && !all[i + 1].startsWith("--") ? all[i + 1] : true]] : acc), []),
 );
 const OUT = path.resolve('public/models');
 const config = JSON.parse(await fs.readFile(path.resolve('scripts/assets.config.json'), 'utf8'));
@@ -107,20 +107,34 @@ async function buildMap(entry) {
   const root = doc.getRoot();
 
   // Remember what each material is for (road/buildings vs distant backdrop vs water) before names are merged away.
+  // Some materials are shared between groups (e.g. tunnel linings and the distant backdrop): those get a
+  // copy per group, so track geometry is never mistaken for backdrop (unlit, no collision).
+  const perGroup = new Map(); // material -> Map(group -> material)
   for (const node of root.listNodes()) {
     const mesh = node.getMesh();
     if (!mesh) continue;
     const group = (node.getName().match(/^(unit|backdrop|water|chevron|reflection)/) || [, 'unit'])[1];
     for (const p of mesh.listPrimitives()) {
       const m = p.getMaterial();
-      if (m && !m.getExtras().group) m.setExtras({ ...m.getExtras(), group });
+      if (!m) continue;
+      let copies = perGroup.get(m);
+      if (!copies) {
+        copies = new Map();
+        perGroup.set(m, copies);
+        m.setExtras({ ...m.getExtras(), group });
+        copies.set(group, m);
+      }
+      if (!copies.has(group)) {
+        const c = m.clone().setName(`${m.getName()}-${group}`).setExtras({ ...m.getExtras(), group });
+        copies.set(group, c);
+      }
+      p.setMaterial(copies.get(group));
     }
   }
 
   await doc.transform(flatten());
 
   // Bake every node's world transform (incl. the 0.01 FBX scale) into the vertices, in metres.
-  const [cx, cz] = entry.center;
   for (const node of root.listNodes()) {
     if (!node.getMesh()) continue;
     const m = node.getMatrix().slice();
@@ -129,7 +143,9 @@ async function buildMap(entry) {
     clearNodeTransform(node);
   }
 
-  // Crop to what the camera can ever see. The distant backdrop (skyline/hills) is always kept.
+  // Crop to what the camera can ever see: the union of the map's areas ([x, z, radius] in metres).
+  // The distant backdrop (skyline/hills) is always kept.
+  const areas = entry.areas || [[...entry.center, entry.radius]];
   let dropped = 0;
   for (const node of root.listNodes()) {
     const mesh = node.getMesh();
@@ -137,9 +153,8 @@ async function buildMap(entry) {
     const group = mesh.listPrimitives()[0]?.getMaterial()?.getExtras().group;
     if (group === 'backdrop') continue;
     const { min, max } = getBounds(node);
-    const dx = Math.max(min[0] - cx, 0, cx - max[0]);
-    const dz = Math.max(min[2] - cz, 0, cz - max[2]);
-    if (Math.hypot(dx, dz) > entry.radius) {
+    const inside = areas.some(([ax, az, r]) => Math.hypot(Math.max(min[0] - ax, 0, ax - max[0]), Math.max(min[2] - az, 0, az - max[2])) <= r);
+    if (!inside) {
       node.dispose();
       dropped++;
     }
@@ -151,7 +166,7 @@ async function buildMap(entry) {
     join({ keepNamed: false }),
     weld(),
     prune(),
-    textureCompress({ encoder: sharp, targetFormat: 'webp', quality: 90 }),
+    textureCompress({ encoder: sharp, targetFormat: 'webp', quality: 88, resize: [512, 512] }),
     meshopt({ encoder: MeshoptEncoder, level: 'medium', quantizePosition: 16, quantizationVolume: 'scene' }),
   );
   const out = path.join(OUT, `map-${entry.id}.glb`);
@@ -185,9 +200,19 @@ async function buildCar(file) {
 
 await fs.mkdir(OUT, { recursive: true });
 const maps = [];
-for (const entry of config.maps) maps.push(await buildMap(entry));
+const only = args.only ? args.only.split(',') : null;
+const previous = await fs.readFile(path.join(OUT, 'manifest.json'), 'utf8').then(JSON.parse).catch(() => ({ maps: [], cars: [] }));
+for (const entry of config.maps) {
+  if (only && !only.includes(entry.id)) {
+    const prev = previous.maps.find((m) => m.id === entry.id);
+    if (prev) maps.push(prev);
+    continue;
+  }
+  maps.push(await buildMap(entry));
+}
 const carFiles = (await fs.readdir(carsDir)).filter((f) => f.toLowerCase().endsWith('.glb')).sort();
-const cars = [];
-for (const f of carFiles) cars.push(await buildCar(f));
+let cars = [];
+if (args['skip-cars']) cars = previous.cars;
+else for (const f of carFiles) cars.push(await buildCar(f));
 await fs.writeFile(path.join(OUT, 'manifest.json'), JSON.stringify({ generated: new Date().toISOString(), maps, cars }, null, 2));
 console.log(`wrote ${maps.length} map(s), ${cars.length} car(s) to ${OUT}`);

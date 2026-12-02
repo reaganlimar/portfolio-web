@@ -1,18 +1,88 @@
 {
-  "generated": "2026-12-01T13:19:59.778Z",
+  "generated": "2026-12-02T01:33:16.878Z",
   "maps": [
+    {
+      "id": "waterfront",
+      "label": "Waterfront",
+      "url": "models/map-waterfront.glb",
+      "bytes": 3328024,
+      "tris": 111953,
+      "drawCalls": 89,
+      "credit": {
+        "title": "burnout 3 waterfront",
+        "author": "amogusstrikesback2 (https://sketchfab.com/amogusstrikesback2)",
+        "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+        "source": "https://sketchfab.com/3d-models/burnout-3-waterfront-b5de7c36b679411e9962513047444e78"
+      }
+    },
+    {
+      "id": "golden-city",
+      "label": "Golden City",
+      "url": "models/map-golden-city.glb",
+      "bytes": 3730516,
+      "tris": 136405,
+      "drawCalls": 95,
+      "credit": {
+        "title": "burnout 3 golden city",
+        "author": "amogusstrikesback2 (https://sketchfab.com/amogusstrikesback2)",
+        "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+        "source": "https://sketchfab.com/3d-models/burnout-3-golden-city-f312d25d64d94b4bb9407c6ee1bae63b"
+      }
+    },
+    {
+      "id": "winter-city",
+      "label": "Winter City",
+      "url": "models/map-winter-city.glb",
+      "bytes": 2224728,
+      "tris": 45468,
+      "drawCalls": 91,
+      "credit": {
+        "title": "burnout 3 winter city",
+        "author": "amogusstrikesback2 (https://sketchfab.com/amogusstrikesback2)",
+        "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+        "source": "https://sketchfab.com/3d-models/burnout-3-winter-city-ab3c2f8925054dbf8b6fc7276fd581f7"
+      }
+    },
+    {
+      "id": "silver-lake",
+      "label": "Silver Lake",
+      "url": "models/map-silver-lake.glb",
+      "bytes": 2646940,
+      "tris": 57462,
+      "drawCalls": 96,
+      "credit": {
+        "title": "burnout 3 - silver lake",
+        "author": "amogusstrikesback2 (https://sketchfab.com/amogusstrikesback2)",
+        "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+        "source": "https://sketchfab.com/3d-models/burnout-3-silver-lake-b6bd3c3286cc44129cd4005f721359bd"
+      }
+    },
     {
       "id": "downtown",
       "label": "Downtown",
       "url": "models/map-downtown.glb",
-      "bytes": 4879492,
-      "tris": 176587,
-      "drawCalls": 96,
+      "bytes": 2088204,
+      "tris": 49882,
+      "drawCalls": 78,
       "credit": {
         "title": "burnout 3 downtown",
         "author": "amogusstrikesback2 (https://sketchfab.com/amogusstrikesback2)",
         "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
         "source": "https://sketchfab.com/3d-models/burnout-3-downtown-ca751ee596574f3b8d07340157f4b51c"
+      }
+    },
+    {
+      "id": "alpine",
+      "label": "Alpine",
+      "url": "models/map-alpine.glb",
+      "bytes": 2599320,
+      "tris": 95918,
+      "drawCalls": 77,
+      "credit": {
+        "title": "burnout 3 alpine",
+        "author": "amogusstrikesback2 (https://sketchfab.com/amogusstrikesback2)",
+        "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+        "source": "https://sketchfab.com/3d-models/burnout-3-alpine-fd6ade7a4b334e5d8ad0dd73c5fc2021"
       }
     }
   ],
@@ -116,4 +186,4 @@
       }
     }
   ]
-}
+}

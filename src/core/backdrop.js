@@ -1,5 +1,5 @@
-// The page background. The 2D canvas renderer runs straight away; the 3D track and car
-// (src/stage) load in the background and cross-fade in once ready. If 3D can't run on this
+// The page background. The 2D canvas renderer runs straight away; the 3D menu loop
+// (src/stage) loads in the background and cross-fades in once ready. If 3D can't run on this
 // device, or anything fails, the 2D background simply stays.
 import { defaultScene, scenes } from '../config/scenes.js';
 import { icons } from '../ui/icons.js';
