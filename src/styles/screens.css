@@ -1418,6 +1418,100 @@
   filter: contrast(0.9524) saturate(0.9091);
 }
 
+.about-photo-zoom {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+
+.zoom-badge {
+  position: absolute;
+  right: calc(var(--u) * 1.2);
+  bottom: calc(var(--u) * 1.2);
+  display: grid;
+  place-items: center;
+  width: calc(var(--u) * 4.4);
+  height: calc(var(--u) * 4.4);
+  color: #fff;
+  background: rgba(4, 14, 40, 0.75);
+  border: calc(var(--u) * 0.2) solid var(--c-cyan-2);
+  box-shadow: 0 0 calc(var(--u) * 1.2) rgba(70, 180, 255, 0.6);
+  opacity: 0;
+  transform: scale(0.8);
+  transition: opacity 0.15s, transform 0.15s;
+  pointer-events: none;
+}
+
+.zoom-badge .ico {
+  width: 60%;
+  height: 60%;
+}
+
+.about-photo-zoom:hover .zoom-badge,
+.about-photo-zoom:focus-visible .zoom-badge {
+  opacity: 1;
+  transform: none;
+}
+
+.about-photo-zoom:hover img {
+  filter: contrast(0.9524) saturate(0.9091) brightness(1.08);
+}
+
+/* Touch screens have no hover, so the icon stays visible there. */
+@media (hover: none) {
+  .zoom-badge {
+    opacity: 0.85;
+    transform: none;
+  }
+}
+
+/* Sits on <body>, outside the CRT screen, so it uses viewport units. */
+.photo-box {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  padding: max(16px, 4vmin);
+  background: rgba(2, 6, 18, 0.94);
+  cursor: zoom-out;
+}
+
+.photo-box[hidden] {
+  display: none;
+}
+
+.photo-box img {
+  max-width: 100%;
+  max-height: 100%;
+  border: 2px solid var(--c-line);
+  box-shadow: 0 0 32px rgba(70, 180, 255, 0.35);
+}
+
+.photo-box-close {
+  position: absolute;
+  top: max(12px, 2.5vmin);
+  right: max(12px, 2.5vmin);
+  width: 44px;
+  height: 44px;
+  font: 700 20px / 1 var(--f-ui);
+  color: #fff;
+  background: rgba(4, 14, 40, 0.8);
+  border: 2px solid var(--c-cyan-2);
+  cursor: pointer;
+}
+
+.photo-box-close:hover {
+  background: var(--c-cyan-2);
+  color: #02122e;
+}
+
 .about-photo figcaption {
   display: grid;
   gap: calc(var(--u) * 0.5);

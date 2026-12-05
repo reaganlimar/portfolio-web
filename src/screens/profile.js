@@ -1,5 +1,5 @@
 import { STRENGTH } from '../core/lens.js';
-import { helmet } from '../ui/icons.js';
+import { helmet, icons } from '../ui/icons.js';
 import { chips, esc, scrollPanel } from './util.js';
 
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -10,7 +10,11 @@ function page(p) {
   const value = (d) => (d.url ? `<a href="${esc(d.url)}">${esc(d.value)}</a>` : esc(d.value));
   return `
     <figure class="about-photo" data-fade>
-      <div class="about-photo-frame">${photo}</div>
+      <div class="about-photo-frame">${
+        p.photo
+          ? `<button class="about-photo-zoom" type="button" aria-label="View full photo">${photo}<span class="zoom-badge" aria-hidden="true">${icons.expand}</span></button>`
+          : photo
+      }</div>
       <figcaption><b>${esc(p.name)}</b><span>${esc(p.role)}</span></figcaption>
     </figure>
     <header class="about-head" data-fade>
@@ -117,6 +121,25 @@ export function profileScreen(ctx) {
   let raf = 0;
   let ro;
   let stopHole = () => {};
+  let box;
+  let opener;
+
+  const openBox = () => {
+    if (!box.hidden) return;
+    box.hidden = false;
+    ctx.sfx.select();
+    ctx.setHints([{ key: 'back', label: 'Close' }]);
+    box.querySelector('.photo-box-close').focus({ preventScroll: true });
+    if (!reduced.matches) box.animate([{ opacity: 0, transform: 'scale(1.04, 0.02)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'steps(5, end)' });
+  };
+  const closeBox = () => {
+    if (box.hidden) return;
+    box.hidden = true;
+    ctx.sfx.back();
+    ctx.setHints(hints);
+    opener?.focus({ preventScroll: true });
+  };
+  const hints = [{ key: 'change', label: 'Scroll' }, 'back'];
 
   const paint = () => {
     raf = 0;
@@ -146,7 +169,7 @@ export function profileScreen(ctx) {
   return {
     heading: ctx.item.heading,
     scene: ctx.item.scene,
-    hints: [{ key: 'change', label: 'Scroll' }, 'back'],
+    hints,
     mount(stage) {
       stage.innerHTML = `
         <section class="panel about-panel" data-anim>
@@ -155,6 +178,20 @@ export function profileScreen(ctx) {
           </div>
         </section>`;
       scroller = stage.querySelector('.about-scroll');
+      // The full-size viewer lives outside the CRT screen, so none of its
+      // effects (lens warp, blur, scanlines, noise, colour boost) touch the photo.
+      if (p.photo) {
+        box = document.createElement('div');
+        box.className = 'photo-box';
+        box.hidden = true;
+        box.setAttribute('role', 'dialog');
+        box.setAttribute('aria-label', `${p.name} photo`);
+        box.innerHTML = `<img src="${esc(p.photo)}" alt="${esc(p.name)}"><button class="photo-box-close" type="button" aria-label="Close photo">✕</button>`;
+        document.body.append(box);
+      }
+      opener = stage.querySelector('.about-photo-zoom');
+      opener?.addEventListener('click', openBox);
+      box?.addEventListener('click', closeBox);
       items = [...scroller.querySelectorAll('[data-fade]')];
       ctx.info(p.info);
       scroller.scrollTop = st.scroll ?? 0;
@@ -173,6 +210,10 @@ export function profileScreen(ctx) {
       if (p.photo) stopHole = photoHole(stage);
     },
     handle(action) {
+      if (box && !box.hidden) {
+        if (action === 'back' || action === 'select') closeBox();
+        return true;
+      }
       if (action === 'up' || action === 'down') {
         scroller.scrollBy({ top: (action === 'down' ? 1 : -1) * scroller.clientHeight * 0.35, behavior: 'smooth' });
         return true;
@@ -183,6 +224,8 @@ export function profileScreen(ctx) {
       cancelAnimationFrame(raf);
       ro?.disconnect();
       stopHole();
+      box?.remove();
+      box = null;
     },
   };
 }
