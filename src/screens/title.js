@@ -25,7 +25,7 @@ export function titleScreen(ctx) {
     heading: '',
     hints: [],
     anyKey: true,
-    // Starts by itself 0.25 s after the screen is on, so visitors land on the menu without a click.
+    // On first load, starts by itself 0.25 s after the screen is on, so visitors land on the menu without a click.
     armAutoStart() {
       clearTimeout(autoTimer);
       autoTimer = setTimeout(start, AUTO_START_MS);
@@ -52,8 +52,8 @@ export function titleScreen(ctx) {
       root.addEventListener('click', start);
       root.querySelector('.title-models a').addEventListener('click', (e) => e.stopPropagation());
       root.querySelector('.title-start').focus({ preventScroll: true });
-      // On first load main.js arms this once the picture has powered on; later visits start now.
-      if (document.documentElement.dataset.booted) this.armAutoStart();
+      // On first load main.js arms this once the picture has powered on. Coming back to
+      // the title later waits for the visitor to press start.
     },
     handle(action) {
       if (action === 'select') start();
