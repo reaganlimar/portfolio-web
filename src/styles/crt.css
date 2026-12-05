@@ -116,6 +116,18 @@
   opacity: 0;
 }
 
+/* Profile photo: punch a hole in every overlay where the photo sits (set by screens/profile.js). */
+.screen.has-photo-hole > .fx {
+  -webkit-mask:
+    linear-gradient(#000 0 0),
+    linear-gradient(#000 0 0) var(--hole-x, 0) var(--hole-y, 0) / var(--hole-w, 0) var(--hole-h, 0) no-repeat;
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0),
+    linear-gradient(#000 0 0) var(--hole-x, 0) var(--hole-y, 0) / var(--hole-w, 0) var(--hole-h, 0) no-repeat;
+  mask-composite: exclude;
+}
+
 @keyframes crt-roll {
   from {
     transform: translateY(-100%);

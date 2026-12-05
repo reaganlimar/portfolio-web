@@ -38,7 +38,7 @@ export async function createStage({ canvas, mode: initialMode = 'title', quality
   const manifest = await loadManifest(cfg.manifest);
   const findCar = (id) => manifest.cars.find((c) => c.id === id);
   const params = new URLSearchParams(location.search);
-  const heroId = (findCar(params.get('car')) || findCar(store.get('stage.car')) || findCar(cfg.hero) || manifest.cars[0]).id;
+  const heroId = (findCar(params.get('car')) ||findCar(cfg.hero) || manifest.cars[0]).id;
 
   // ---- renderer ----
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false });

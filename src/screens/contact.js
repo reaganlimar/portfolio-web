@@ -2,8 +2,6 @@ import { icons } from '../ui/icons.js';
 import { logo3d } from '../ui/logos.js';
 import { esc, openLink, swapIn } from './util.js';
 
-const STAT_MAX = 3;
-
 export function contactScreen(ctx) {
   const c = ctx.data;
   const st = ctx.state;
@@ -38,24 +36,13 @@ export function contactScreen(ctx) {
     info.innerHTML = `
       <h2 class="garage-title">${esc(ch.label)}</h2>
       <p class="garage-value">${esc(ch.value)}</p>
-      <p class="garage-rec">${icons.check}<span>Recommended for ${esc(ch.tagline)}</span></p>
       <a class="btn btn--primary garage-go" href="${esc(ch.url)}" target="_blank" rel="noopener">${ch.copy ? icons.copy : icons.external}<span>${esc(ch.action)}</span></a>`;
     info.querySelector('.garage-go').addEventListener('click', (e) => {
       e.preventDefault();
       connect();
     });
-    const stats = root.querySelector('.garage-stats');
-    stats.innerHTML = ch.stats
-      .map(
-        (s) =>
-          `<div><dt>${esc(s.label)}</dt><dd aria-label="${s.value} of ${STAT_MAX}">${Array.from({ length: STAT_MAX }, (_, i) => `<i${i < s.value ? ' class="on"' : ''}></i>`).join('')}</dd></div>`,
-      )
-      .join('');
     root.querySelectorAll('.garage-dots i').forEach((d, i) => d.classList.toggle('on', i === index));
-    if (dir) {
-      swapIn(info, dir);
-      swapIn(stats, dir);
-    }
+    if (dir) swapIn(info, dir);
     ctx.info(`${ch.label} · ${ch.value}${ch.copy ? ' · Select to copy and open your mail app' : ''}`);
   }
 
@@ -88,7 +75,7 @@ export function contactScreen(ctx) {
         <section class="panel garage" data-anim>
           <header class="garage-top">
             <p class="kicker">Select channel</p>
-            <p class="garage-status"><span class="status"><i></i>${esc(c.status)}</span><span>Open to ${esc(c.availability.join(' · '))}</span></p>
+            <p class="garage-status"><span class="status"><i></i>${esc(c.status)}</span></p>
           </header>
           <div class="garage-stage" role="listbox" aria-label="Contact channels">
             <div class="garage-floor" aria-hidden="true"></div>
@@ -104,7 +91,6 @@ export function contactScreen(ctx) {
           <footer class="garage-info">
             <div class="garage-name"></div>
             <div class="garage-dots" aria-hidden="true">${list.map(() => '<i></i>').join('')}</div>
-            <dl class="garage-stats"></dl>
           </footer>
         </section>`;
       root = stage.querySelector('.garage');

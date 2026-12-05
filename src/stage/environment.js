@@ -199,6 +199,16 @@ float noise(vec2 p) {
   return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
 }
 float fbm(vec2 p) { float v = 0.0; float a = 0.5; for (int i = 0; i < 5; i++) { v += a * noise(p); p *= 2.03; a *= 0.5; } return v; }
+// 3D value noise on the view direction: puffs keep their shape right down to the horizon, with no seam.
+float noise3(vec3 p) {
+  vec3 i = floor(p); vec3 f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  vec2 o = i.xy + i.z * vec2(37.0, 17.0);
+  float a = mix(mix(hash(o), hash(o + vec2(1, 0)), f.x), mix(hash(o + vec2(0, 1)), hash(o + vec2(1, 1)), f.x), f.y);
+  o += vec2(37.0, 17.0);
+  float b = mix(mix(hash(o), hash(o + vec2(1, 0)), f.x), mix(hash(o + vec2(0, 1)), hash(o + vec2(1, 1)), f.x), f.y);
+  return mix(a, b, f.z);
+}
+float puff(vec3 p) { float v = 0.0; float a = 0.5; for (int i = 0; i < 5; i++) { v += a * noise3(p); p *= 2.1; a *= 0.52; } return v; }
 void main() {
   vec3 d = normalize(vDir);
   float h = d.y;
@@ -209,10 +219,14 @@ void main() {
   col += sun * (pow(s, 900.0) * 2.4 * (1.0 - night * 0.6) + pow(s, 24.0) * 0.45 + pow(s, 4.0) * 0.12);
   if (h > 0.0) {
     vec2 uv = d.xz / (h + 0.16);
-    float n = fbm(uv * 0.85 + vec2(time * 0.006, time * 0.0025));
-    float c = smoothstep(0.5, 0.86, n) * smoothstep(0.02, 0.3, h) * clouds;
-    vec3 cc = mix(mix(haze, mid, 0.35), sun, 0.25 + pow(s, 3.0) * 0.6) * mix(1.0, 0.35, night);
-    col = mix(col, cc, c * 0.7);
+    vec3 p = d * vec3(5.0, 13.0, 5.0) + vec3(time * 0.025, 0.0, time * 0.01);
+    float n = puff(p);
+    float c = smoothstep(0.5, 0.66, n) * smoothstep(0.0, 0.05, h) * (1.0 - smoothstep(0.5, 0.85, h)) * clouds;
+    // Tops catch the light, undersides stay shaded.
+    float lit = clamp((n - puff(p + vec3(0.0, 0.45, 0.0))) * 4.5 + 0.55, 0.0, 1.0);
+    vec3 bright = mix(vec3(1.0), sun, 0.15 + pow(s, 3.0) * 0.5);
+    vec3 cc = mix(mix(mid, top, 0.25), bright, lit) * mix(1.0, 0.35, night);
+    col = mix(col, cc, min(c, 1.0) * 0.95);
     float star = step(0.9965, hash(floor(uv * 90.0))) * smoothstep(0.1, 0.4, h) * night * (1.0 - c);
     col += vec3(star) * 0.9;
   }

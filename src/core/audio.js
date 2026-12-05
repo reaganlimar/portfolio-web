@@ -4,11 +4,12 @@ const VOLUME = 0.55;
 let ctx = null;
 let master = null;
 let noiseBuf = null;
-let muted = false;
 const listeners = new Set();
 
+// Sound starts off; it only plays once a visitor has turned it on themselves.
+let muted = true;
 try {
-  muted = localStorage.getItem(STORE_KEY) === '1';
+  muted = localStorage.getItem(STORE_KEY) !== '0';
 } catch {}
 
 export function unlockAudio() {

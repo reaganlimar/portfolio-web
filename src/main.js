@@ -3,23 +3,32 @@ import './styles/crt.css';
 import './styles/stage.css';
 import './styles/frame.css';
 import './styles/screens.css';
+import './styles/career.css';
+import './styles/boot.css';
+import './styles/scroll.css';
 
 import { menu } from './config/menu.js';
 import { defaultScene } from './config/scenes.js';
 import * as content from './content/portfolio.js';
 import { isMuted, onMuteChange, setMuted, sfx, unlockAudio } from './core/audio.js';
 import { createBackdrop } from './core/backdrop.js';
+import { createBoot } from './core/boot.js';
 import { createCRT } from './core/crt.js';
 import { initInput } from './core/input.js';
 import { initLens } from './core/lens.js';
 import { createFrame } from './ui/frame.js';
 import { icons } from './ui/icons.js';
-import { hubScreen, menuScreen, screenTypes, titleScreen } from './screens/index.js';
+import { hubScreen, menuScreen, screenTypes, scrollScreen, titleScreen } from './screens/index.js';
 
 const $ = (s) => document.querySelector(s);
 const hubQuery = window.matchMedia('(min-aspect-ratio: 8/5) and (min-height: 600px)');
+// Phones in portrait get every page on one scrolling page, with a bottom bar to jump between them.
+const phoneQuery = window.matchMedia('(orientation: portrait) and (max-width: 900px)');
 const settle = (promise, ms) => Promise.race([promise, new Promise((r) => setTimeout(r, ms))]);
 
+// The "Reagan Limar Production" boot logo is switched off for now; set to true to bring it back.
+const SHOW_BOOT_LOGO = false;
+const intro = SHOW_BOOT_LOGO ? createBoot($('#boot')) : ($('#boot').remove(), null);
 const bg = createBackdrop({ flatCanvas: $('#bg-canvas'), mediaHost: $('#bg-media'), stageCanvas: $('#bg-stage'), statusHost: $('.sys-controls') });
 const crt = createCRT({ screen: $('#screen'), crt: $('#crt'), noise: $('#fx-noise'), dip: $('#fx-dip') });
 const frame = createFrame($('#ui'), { onAction: (a) => dispatch(a) });
@@ -84,6 +93,7 @@ function sectionScreen(route, overrides) {
 function build(route) {
   if (!route.length) return titleScreen(makeCtx(route));
   if (hubQuery.matches && isHubRoute(route)) return hubScreen(makeCtx(route));
+  if (phoneQuery.matches && route.length === 1 && isHubRoute(route)) return scrollScreen(makeCtx(route));
   if (route[0] === 'menu') return menuScreen(makeCtx(route));
   return sectionScreen(route);
 }
@@ -127,7 +137,8 @@ async function show(route, dir, { instant = false } = {}) {
     pending = { route, dir };
     return;
   }
-  if (current?.screen.hub && hubQuery.matches && route.length && isHubRoute(route) && current.screen.route(route, dir)) {
+  const inPlace = (current?.screen.hub && hubQuery.matches) || (current?.screen.scrollPage && phoneQuery.matches);
+  if (inPlace && route.length && isHubRoute(route) && current.screen.route(route, dir)) {
     current.route = route;
     return;
   }
@@ -188,9 +199,11 @@ function dispatch(action, meta = {}) {
   if (action === 'back') back();
 }
 
-hubQuery.addEventListener('change', () => {
+const relayout = () => {
   if (current?.route.length) show(current.route, 'forward', { instant: true });
-});
+};
+hubQuery.addEventListener('change', relayout);
+phoneQuery.addEventListener('change', relayout);
 
 initInput(dispatch, {
   onAnyKey: () => {
@@ -225,7 +238,15 @@ async function boot() {
   bg.start();
   await show(route, 'forward', { instant: true });
   await new Promise((r) => setTimeout(r, 250));
-  await settle(crt.powerOn(), 1600);
+  const powered = settle(crt.powerOn(), 1600);
+  // The boot logo comes up as the picture finishes opening out, and leaves once the 3D loop plays.
+  if (intro) {
+    await new Promise((r) => setTimeout(r, 600));
+    await intro.run(bg.ready);
+  }
+  await powered;
+  document.documentElement.dataset.booted = '1';
+  current?.screen.armAutoStart?.();
 }
 
 boot();

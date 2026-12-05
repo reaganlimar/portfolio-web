@@ -52,7 +52,7 @@
 .title-models {
   display: none;
   margin: calc(var(--u) * 0.7) 0 0;
-  font: 500 calc(var(--u) * 1.35) / 1.2 var(--f-body);
+  font: italic 500 calc(var(--u) * 1.35) / 1.2 var(--f-body);
   letter-spacing: 0.03em;
   color: #8ea3bf;
 }

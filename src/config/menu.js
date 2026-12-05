@@ -1,6 +1,7 @@
 export const menuHeading = 'Select Option';
 
-export const menu = [
+// Set `hidden: true` to take a page out of the menu and its route.
+const allMenu = [
   {
     id: 'profile',
     label: 'About Me',
@@ -8,7 +9,7 @@ export const menu = [
     type: 'profile',
     data: 'profile',
     scene: 'sunset',
-    info: 'Meet the driver behind the wheel. Background, interests and career stats',
+    info: 'Meet the driver behind the wheel. Background, details and technical skills',
   },
   {
     id: 'projects',
@@ -33,6 +34,7 @@ export const menu = [
     label: 'Creative Work',
     heading: 'Showroom',
     type: 'gallery',
+    hidden: true, // placeholder content until real pieces are added
     data: 'creative',
     scene: 'violet',
     info: 'Photography, graphic design and branding. Step into the showroom',
@@ -47,3 +49,5 @@ export const menu = [
     info: 'Open a channel. Email, LinkedIn, GitHub and more',
   },
 ];
+
+export const menu = allMenu.filter((m) => !m.hidden);

@@ -3,6 +3,7 @@ const stroke = (d, w = 2) => svg(`<path d="${d}" fill="none" stroke="currentColo
 
 export const icons = {
   external: stroke('M14 4h6v6M20 4l-9 9M18 14v6H4V6h6'),
+  bulb: stroke('M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z'),
   check: stroke('M4 12.5l5 5L20 7', 2.6),
   chevL: stroke('M15 5l-7 7 7 7', 2.6),
   chevR: stroke('M9 5l7 7-7 7', 2.6),

@@ -1,0 +1,230 @@
+/* ---- Phones in portrait: every page on one scrolling page, with a bottom navigation bar ---- */
+
+.ui[data-mode='scroll'] {
+  padding-bottom: 0;
+}
+
+.ui[data-mode='scroll'] .hints {
+  display: none;
+}
+
+/* The page runs from under the top bar to the bottom of the screen; the bar sits at the foot. */
+.ui[data-mode='scroll'] .stage {
+  grid-row: 2 / -1;
+  padding: 0;
+}
+
+.sp {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.sp-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 calc(var(--u) * 3.5) calc(var(--u) * 4);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 calc(var(--u) * 1.6), #000 calc(100% - var(--u) * 2.4), transparent);
+  mask-image: linear-gradient(180deg, transparent 0, #000 calc(var(--u) * 1.6), #000 calc(100% - var(--u) * 2.4), transparent);
+  scrollbar-width: none;
+}
+
+.sp-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.sp-section {
+  padding-top: calc(var(--u) * 2.4);
+  scroll-margin-top: 0;
+}
+
+.sp-section + .sp-section {
+  margin-top: calc(var(--u) * 4);
+}
+
+/* Section label, in the style of the panel headers. */
+.sp-head {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 1.4);
+  margin: 0 0 calc(var(--u) * 1.8);
+  font: italic 800 calc(var(--u) * 3.2) / 1 var(--f-ui);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #fff;
+}
+
+.sp-head b {
+  padding: calc(var(--u) * 0.5) calc(var(--u) * 1.2);
+  background: var(--c-yellow);
+  color: #0a1430;
+  font-size: calc(var(--u) * 2);
+  letter-spacing: 0.1em;
+  text-shadow: none;
+  clip-path: polygon(calc(var(--u) * 0.7) 0, 100% 0, calc(100% - var(--u) * 0.7) 100%, 0 100%);
+}
+
+.sp-head::after {
+  content: '';
+  flex: 1;
+  height: calc(var(--u) * 0.24);
+  background: linear-gradient(90deg, var(--c-line), transparent);
+}
+
+/* Sections take their natural height here rather than scrolling inside themselves. */
+.sp-body .about-panel,
+.sp-body .gallery,
+.sp-body .cnav {
+  height: auto;
+}
+
+.sp-body .about-scroll,
+.sp-body .grid,
+.sp-body .cnav-card-body {
+  overflow: visible;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+.sp-body .about-page {
+  padding-bottom: calc(var(--u) * 3);
+}
+
+.sp-body [data-fade] {
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+.sp-body .gallery {
+  grid-template-rows: auto auto;
+}
+
+.sp-body .cnav {
+  grid-template-rows: auto auto;
+}
+
+.sp-body .cnav-card {
+  flex: none;
+}
+
+/* The career map is left out on phones: the event list and its card tell the story on their own. */
+.sp-body .cnav-viewport,
+.sp-body .cnav-logo,
+.sp-body .cnav-leader {
+  display: none;
+}
+
+.sp-body .cnav-map {
+  margin-top: 0;
+}
+
+/* The event list runs top to bottom, each row with its organisation and dates, as on desktop. */
+.sp-body .cnav-rows {
+  flex-direction: column;
+  overflow: visible;
+  gap: calc(var(--u) * 0.5);
+  padding: calc(var(--u) * 1) 0;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+.sp-body .cnav-row {
+  grid-template-columns: calc(var(--u) * 3.2) minmax(0, 1fr);
+  gap: calc(var(--u) * 1.4);
+  padding: calc(var(--u) * 1.1) calc(var(--u) * 1.6) calc(var(--u) * 1.1) calc(var(--u) * 2);
+  white-space: normal;
+}
+
+.sp-body .cnav-row small {
+  display: block;
+}
+
+.sp-body .cnav-row-title {
+  font-size: calc(var(--u) * 2.5);
+}
+
+.sp-body .cnav-ico {
+  width: calc(var(--u) * 3.2);
+  height: calc(var(--u) * 3.2);
+}
+
+.sp-body .garage {
+  height: clamp(calc(var(--u) * 78), calc(var(--sp-h, 600px) * 0.85), calc(var(--u) * 110));
+}
+
+/* ---- Bottom navigation bar ---- */
+
+.sp-nav {
+  position: relative;
+  z-index: 3;
+  flex: none;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  padding: calc(var(--u) * 0.6) calc(var(--u) * 1.2) calc(var(--u) * 1 + env(safe-area-inset-bottom));
+  background:
+    linear-gradient(180deg, rgba(14, 50, 120, 0.96), rgba(4, 14, 38, 0.98)),
+    var(--grid);
+  background-size: auto, calc(var(--u) * 1.1) calc(var(--u) * 1.1), calc(var(--u) * 1.1) calc(var(--u) * 1.1);
+  border-top: calc(var(--u) * 0.26) solid var(--c-line);
+  box-shadow: 0 calc(var(--u) * -0.6) calc(var(--u) * 2.4) rgba(40, 150, 255, 0.28);
+}
+
+.sp-tab {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--u) * 0.7);
+  min-height: calc(var(--u) * 8.6);
+  padding: calc(var(--u) * 0.8) 0;
+  font: italic 700 calc(var(--u) * 1.9) / 1 var(--f-ui);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #8fa6c4;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.sp-tab .ico {
+  width: calc(var(--u) * 3.4);
+  height: calc(var(--u) * 3.4);
+}
+
+.sp-tab::before {
+  content: '';
+  position: absolute;
+  left: 22%;
+  right: 22%;
+  top: calc(var(--u) * -0.86);
+  height: calc(var(--u) * 0.5);
+  background: var(--c-cyan);
+  box-shadow: 0 0 calc(var(--u) * 1.2) var(--c-cyan);
+  opacity: 0;
+  transform: scaleX(0.3);
+  transition: opacity 0.18s steps(3, end), transform 0.18s steps(3, end);
+}
+
+.sp-tab.is-active {
+  color: #fff;
+  text-shadow: 0 0 calc(var(--u) * 1) rgba(110, 200, 255, 0.8);
+}
+
+.sp-tab.is-active .ico {
+  color: var(--c-cyan-2);
+  filter: drop-shadow(0 0 calc(var(--u) * 0.6) rgba(110, 200, 255, 0.9));
+}
+
+.sp-tab.is-active::before {
+  opacity: 1;
+  transform: none;
+}
+
+.sp-tab:focus-visible {
+  outline: calc(var(--u) * 0.2) solid var(--c-cyan);
+  outline-offset: calc(var(--u) * -0.4);
+}
+
+/* The sound and full-screen buttons sit top right on phones, clear of the bar. */

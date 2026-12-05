@@ -23,17 +23,6 @@ function createStatus(host) {
       btn.style.setProperty('--p', f.toFixed(3));
       label.textContent = `Loading 3D ${pct}%`;
     },
-    ready(text) {
-      btn.classList.remove('is-loading');
-      btn.disabled = false;
-      label.textContent = text;
-    },
-    busy(text) {
-      btn.classList.add('is-loading');
-      btn.disabled = true;
-      btn.style.setProperty('--p', '1');
-      label.textContent = text;
-    },
     remove() {
       btn.remove();
     },
@@ -47,6 +36,10 @@ export function createBackdrop({ flatCanvas, mediaHost, stageCanvas, statusHost 
   let scene = defaultScene;
   let mode = 'title';
   let started = false;
+  // Settles when the background is final: the 3D loop playing on screen (the rest of its maps
+  // keep loading behind it), or the 2D background if 3D can't run here. The boot screen waits on this.
+  let markReady;
+  const ready = new Promise((r) => (markReady = r));
 
   const hasMedia = (name) => !!(scenes[name]?.video || scenes[name]?.image);
 
@@ -57,10 +50,11 @@ export function createBackdrop({ flatCanvas, mediaHost, stageCanvas, statusHost 
     flat.resume();
     stage?.dispose();
     stage = null;
+    markReady();
   }
 
   async function boot3d() {
-    if (query === 'off' || !stageCanvas) return;
+    if (query === 'off' || !stageCanvas) return markReady();
     const status = createStatus(statusHost);
     try {
       const { createStage } = await import('../stage/index.js');
@@ -82,41 +76,19 @@ export function createBackdrop({ flatCanvas, mediaHost, stageCanvas, statusHost 
     }
     stage.start({ intro: mode === 'title' });
     await stage.firstFrame;
+    // Behind the boot screen there is nothing to cross-fade from: show the 3D straight away.
+    const covered = document.documentElement.classList.contains('is-booting');
+    if (covered) stageCanvas.style.transition = 'none';
     stageCanvas.classList.add('is-on');
     document.documentElement.classList.add('has-stage');
-    setTimeout(() => stage && flat.pause(), 1300);
-    setupCarButton(status);
-  }
-
-  function setupCarButton(status) {
-    const show = () => {
-      const car = stage?.car;
-      if (!car) return status.remove();
-      status.ready(car.label);
-      const credit = stage.cars.find((c) => c.id === car.id)?.credit;
-      status.btn.title = `Change car${credit ? ` · ${credit.title} by ${credit.author.replace(/\s*\(.*\)/, '')}, ${credit.license.replace(/\s*\(.*\)/, '')}` : ''}`;
-    };
-    show();
-    if (stage.cars.length < 2) {
-      status.btn.disabled = true;
-      return;
-    }
-    status.btn.addEventListener('click', async () => {
-      if (!stage) return;
-      const list = stage.cars;
-      const i = list.findIndex((c) => c.id === stage.car?.id);
-      const next = list[(i + 1) % list.length];
-      status.busy(next.label);
-      try {
-        await stage.setCar(next.id);
-      } catch (err) {
-        console.warn('[backdrop] could not load car', next.id, err);
-      }
-      show();
-    });
+    if (covered) requestAnimationFrame(() => stageCanvas.style.removeProperty('transition'));
+    setTimeout(() => stage && flat.pause(), covered ? 100 : 1300);
+    status.remove();
+    markReady();
   }
 
   return {
+    ready,
     start() {
       flat.start();
       if (!started) {

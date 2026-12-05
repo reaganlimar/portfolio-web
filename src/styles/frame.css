@@ -1,8 +1,8 @@
 .ui {
   --grid: linear-gradient(rgba(80, 160, 255, 0.16) 1px, transparent 1px), linear-gradient(90deg, rgba(80, 160, 255, 0.16) 1px, transparent 1px);
   display: grid;
-  grid-template-rows: calc(var(--u) * 15.5) minmax(0, 1fr) calc(var(--u) * 4.4) calc(var(--u) * 4.8);
-  grid-template-areas: 'top' 'stage' 'info' 'hints';
+  grid-template-rows: calc(var(--u) * 15.5) minmax(0, 1fr) calc(var(--u) * 1.2) calc(var(--u) * 4.8);
+  grid-template-areas: 'top' 'stage' '.' 'hints';
   padding-bottom: calc(var(--u) * 0.6);
   font-family: var(--f-ui);
   color: var(--c-ink);
@@ -126,50 +126,6 @@
   padding: 0 calc(var(--u) * 3.5);
 }
 
-.infobar {
-  grid-area: info;
-  position: relative;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  overflow: hidden;
-  background:
-    linear-gradient(180deg, rgba(12, 46, 110, 0.85), rgba(4, 18, 48, 0.9)),
-    var(--grid);
-  background-size: auto, calc(var(--u) * 1.1) calc(var(--u) * 1.1), calc(var(--u) * 1.1) calc(var(--u) * 1.1);
-  border-top: calc(var(--u) * 0.24) solid var(--c-line);
-  border-bottom: calc(var(--u) * 0.24) solid var(--c-line);
-  box-shadow:
-    0 0 calc(var(--u) * 1.4) rgba(40, 150, 255, 0.35),
-    inset 0 0 calc(var(--u) * 1.4) rgba(90, 190, 255, 0.18);
-  transition: opacity 0.2s steps(3, end), visibility 0.2s;
-}
-
-.ticker {
-  width: 100%;
-  overflow: hidden;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
-}
-
-.ticker-track {
-  display: inline-flex;
-  align-items: center;
-  white-space: nowrap;
-  padding-left: calc(var(--u) * 6);
-  font: italic 600 calc(var(--u) * 2.45) / 1 var(--f-ui);
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  color: #d4f1ff;
-  will-change: transform;
-}
-
-.ticker-sep {
-  margin: 0 calc(var(--u) * 3);
-  font-size: 0.6em;
-  color: var(--c-yellow);
-}
-
 .hints {
   grid-area: hints;
   position: relative;
@@ -267,10 +223,13 @@
 
 .ui[data-mode='title'] .topbar,
 .ui[data-mode='title'] .frame-logo,
-.ui[data-mode='title'] .infobar,
 .ui[data-mode='title'] .hints {
   opacity: 0;
   visibility: hidden;
+}
+
+.ui[data-mode='title'] {
+  padding-bottom: 0;
 }
 
 .ui[data-mode='title'] .stage {
@@ -283,7 +242,7 @@
     width: 100%;
   }
   .ui {
-    grid-template-rows: calc(var(--u) * 22) minmax(0, 1fr) calc(var(--u) * 5) calc(var(--u) * 6.6);
+    grid-template-rows: calc(var(--u) * 22) minmax(0, 1fr) calc(var(--u) * 1.2) calc(var(--u) * 6.6);
     padding-bottom: calc(var(--u) * 0.4);
   }
   .frame-logo {
@@ -305,9 +264,6 @@
   }
   .stage {
     padding: 0 calc(var(--u) * 3);
-  }
-  .ticker-track {
-    font-size: calc(var(--u) * 2.3);
   }
   .hints {
     justify-content: center;

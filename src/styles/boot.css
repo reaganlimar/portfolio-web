@@ -1,0 +1,57 @@
+/* Boot screen (core/boot.js): black, with the production logo in the middle. It sits inside the
+   CRT, so the power-on, scanlines and vignette apply to it like everything else. */
+.boot {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  background: #000;
+  cursor: default;
+}
+
+.boot__mark {
+  position: relative;
+  width: min(66%, 960px);
+}
+
+.boot__logo,
+.boot__glow {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.boot__logo {
+  position: relative;
+  opacity: 0;
+}
+
+/* A blurred, cool-white copy of the logo behind it: the soft bloom of the PS2 start-up. */
+.boot__glow {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  filter: blur(14px) sepia(1) hue-rotate(175deg) saturate(2.2) brightness(1.15);
+  pointer-events: none;
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .boot__mark {
+    width: 80%;
+  }
+}
+
+/* Keep the boot screen a true black: the TV's glass glare and rolling scan band are dimmed
+   until it lifts. */
+.fx-glass,
+.fx-roll {
+  transition: opacity 1.2s ease;
+}
+
+.is-booting .fx-glass,
+.is-booting .fx-roll {
+  opacity: 0.15;
+}

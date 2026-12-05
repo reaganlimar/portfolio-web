@@ -24,10 +24,7 @@ export function createFrame(ui, { onAction }) {
     </header>
     <div class="frame-logo">${logoMarkup()}</div>
     <main class="stage" id="stage"></main>
-    <div class="infobar">
-      <div class="ticker" aria-hidden="true"><div class="ticker-track"></div></div>
-      <p class="sr-only" aria-live="polite"></p>
-    </div>
+    <p class="sr-only frame-live" aria-live="polite"></p>
     <nav class="hints" aria-label="Controls"></nav>
     <div class="toast" role="status"></div>
     <div class="fade" aria-hidden="true"></div>`;
@@ -35,15 +32,11 @@ export function createFrame(ui, { onAction }) {
   const $ = (s) => ui.querySelector(s);
   const stage = $('.stage');
   const heading = $('.heading');
-  const track = $('.ticker-track');
-  const ticker = $('.ticker');
-  const live = $('.infobar .sr-only');
+  const live = $('.frame-live');
   const hints = $('.hints');
   const toastEl = $('.toast');
   const fade = $('.fade');
   const logo = $('.frame-logo');
-  let tickerAnim = null;
-  let infoText = '';
   let toastTimer = 0;
 
   hints.addEventListener('mousedown', (e) => e.preventDefault());
@@ -52,29 +45,9 @@ export function createFrame(ui, { onAction }) {
     if (b) onAction(b.dataset.action);
   });
 
+  // Each screen's one-line summary is announced to screen readers only.
   function info(text = '') {
-    if (text === infoText) return;
-    infoText = text;
-    live.textContent = text;
-    tickerAnim?.cancel();
-    if (!text) {
-      track.innerHTML = '';
-      return;
-    }
-    const unit = `<span class="ticker-item">${esc(text)}</span><span class="ticker-sep">◆</span>`;
-    track.innerHTML = unit;
-    const reps = Math.max(1, Math.ceil(ticker.clientWidth / Math.max(1, track.scrollWidth)));
-    const half = unit.repeat(reps);
-    track.innerHTML = half + half;
-    if (reduced.matches) return;
-    const dist = track.scrollWidth / 2;
-    const pxPerSec = Math.max(40, ticker.clientWidth / 11);
-    tickerAnim = track.animate([{ transform: 'translateX(0)' }, { transform: `translateX(${-dist}px)` }], {
-      duration: (dist / pxPerSec) * 1000,
-      iterations: Infinity,
-      delay: 900,
-    });
-    track.animate([{ opacity: 0.2 }, { opacity: 1 }, { opacity: 0.6 }, { opacity: 1 }], { duration: 200, easing: 'steps(4, end)' });
+    if (text !== live.textContent) live.textContent = text;
   }
 
   function setHeading(text = '') {

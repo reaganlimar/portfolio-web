@@ -1,4 +1,4 @@
-const STRENGTH = 0.06;
+export const STRENGTH = 0.06;
 const SVG = 'http://www.w3.org/2000/svg';
 
 export function initLens(screen) {

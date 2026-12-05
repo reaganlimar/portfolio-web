@@ -7,6 +7,7 @@ import { timelineScreen } from './timeline.js';
 export { titleScreen } from './title.js';
 export { menuScreen } from './menu.js';
 export { hubScreen } from './hub.js';
+export { scrollScreen } from './scroll.js';
 
 export const screenTypes = {
   profile: profileScreen,

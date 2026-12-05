@@ -1,5 +1,6 @@
+import { STRENGTH } from '../core/lens.js';
 import { helmet } from '../ui/icons.js';
-import { esc, pad2, scrollPanel } from './util.js';
+import { chips, esc, scrollPanel } from './util.js';
 
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
@@ -21,24 +22,91 @@ function page(p) {
     </div>
     <section class="about-details" data-fade>
       <h3 class="about-h about-h--bar">Personal Details</h3>
-      <dl>${p.details.map((d) => `<div><dt>${esc(d.label)}</dt><dd>${value(d)}</dd></div>`).join('')}</dl>
+      <dl>${p.details.map((d) => `<div><dt>${esc(d.label)}</dt><dd>${value(d)}</dd></div>`).join('')}${
+        p.cv ? `<a class="about-cv" href="${esc(p.cv)}" download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 20h16"/></svg>Download CV</a>` : ''
+      }</dl>
     </section>
-    <section class="about-wide" data-fade>
-      <h3 class="about-h about-h--bar">Interests</h3>
-      <ul class="tag-grid">${p.interests.map((t, i) => `<li><b>${pad2(i + 1)}</b>${esc(t)}</li>`).join('')}</ul>
-    </section>
-    <section class="about-wide" data-fade>
-      <h3 class="about-h about-h--bar">Driver Stats</h3>
-      <div class="stats">${p.stats
+    ${
+      p.achievements?.length
+        ? `<section class="about-wide" data-fade>
+      <h3 class="about-h about-h--bar">Achievements</h3>
+      <ul class="awards">${p.achievements
         .map(
-          (s) => `<div class="stat">
-            <span class="stat-label">${esc(s.label)}</span>
-            <span class="stat-bar"><span class="stat-fill" style="--v:${Math.max(0, Math.min(100, s.value))}"></span></span>
-            <span class="stat-value">${s.value}</span>
-          </div>`,
+          (a) => `<li>
+            <span class="award-medal" aria-hidden="true"></span>
+            <div><b>${esc(a.medal)} · ${esc(a.subject)}</b><span>${esc(a.event)}</span><small>${esc(a.org)} · ${esc(a.year)}</small></div>
+          </li>`,
         )
-        .join('')}</div>
+        .join('')}</ul>
+    </section>`
+        : ''
+    }
+    <section class="about-wide" data-fade>
+      <h3 class="about-h about-h--bar">Technical Skills</h3>
+      <dl class="skills">${p.skills.map((s) => `<div><dt>${esc(s.label)}</dt><dd>${chips(s.items)}</dd></div>`).join('')}</dl>
     </section>`;
+}
+
+// Keeps the CRT overlays (scanlines, noise, flicker, vignette, glass) off the
+// profile photo by masking a hole in each overlay where the photo is shown.
+function photoHole(stage) {
+  const screen = document.getElementById('screen');
+  const warp = document.getElementById('warp');
+  if (!screen || !warp) return () => {};
+  const layers = [...screen.querySelectorAll(':scope > .fx')];
+  let raf = 0;
+  let last = '';
+
+  // Where the lens filter actually draws a point (see core/lens.js).
+  const lensed = (x, y, W, H) => {
+    const px = (x / W) * 2 - 1;
+    const py = (y / H) * 2 - 1;
+    const f = -STRENGTH * (1 - px * px) * (1 - py * py);
+    return [x - (W / 2) * px * f, y - (H / 2) * py * f];
+  };
+
+  const frame = () => {
+    raf = requestAnimationFrame(frame);
+    const img = stage.querySelector('.about-photo-frame img');
+    const scroller = stage.querySelector('.about-scroll');
+    if (!img || !scroller) return;
+    const s = screen.getBoundingClientRect();
+    const r = img.getBoundingClientRect();
+    const c = scroller.getBoundingClientRect();
+    let x0 = Math.max(r.left, c.left) - s.left;
+    let y0 = Math.max(r.top, c.top) - s.top;
+    let x1 = Math.min(r.right, c.right) - s.left;
+    let y1 = Math.min(r.bottom, c.bottom) - s.top;
+    if (x1 <= x0 || y1 <= y0) {
+      x0 = y0 = x1 = y1 = 0;
+    } else if (warp.classList.contains('has-lens')) {
+      const W = warp.clientWidth;
+      const H = warp.clientHeight;
+      const pts = [lensed(x0, y0, W, H), lensed(x1, y0, W, H), lensed(x0, y1, W, H), lensed(x1, y1, W, H)];
+      x0 = Math.min(...pts.map((p) => p[0]));
+      x1 = Math.max(...pts.map((p) => p[0]));
+      y0 = Math.min(...pts.map((p) => p[1]));
+      y1 = Math.max(...pts.map((p) => p[1]));
+    }
+    const key = layers.map((l) => l.getBoundingClientRect().top).join() + [x0, y0, x1, y1].map(Math.round).join();
+    if (key === last) return;
+    last = key;
+    for (const l of layers) {
+      const lr = l.getBoundingClientRect();
+      l.style.setProperty('--hole-x', `${x0 - (lr.left - s.left)}px`);
+      l.style.setProperty('--hole-y', `${y0 - (lr.top - s.top)}px`);
+      l.style.setProperty('--hole-w', `${x1 - x0}px`);
+      l.style.setProperty('--hole-h', `${y1 - y0}px`);
+    }
+  };
+
+  screen.classList.add('has-photo-hole');
+  frame();
+  return () => {
+    cancelAnimationFrame(raf);
+    screen.classList.remove('has-photo-hole');
+    for (const l of layers) ['--hole-x', '--hole-y', '--hole-w', '--hole-h'].forEach((v) => l.style.removeProperty(v));
+  };
 }
 
 export function profileScreen(ctx) {
@@ -48,6 +116,7 @@ export function profileScreen(ctx) {
   let items = [];
   let raf = 0;
   let ro;
+  let stopHole = () => {};
 
   const paint = () => {
     raf = 0;
@@ -100,6 +169,8 @@ export function profileScreen(ctx) {
       ro = new ResizeObserver(schedule);
       ro.observe(scroller);
       schedule();
+      stopHole();
+      if (p.photo) stopHole = photoHole(stage);
     },
     handle(action) {
       if (action === 'up' || action === 'down') {
@@ -111,6 +182,7 @@ export function profileScreen(ctx) {
     unmount() {
       cancelAnimationFrame(raf);
       ro?.disconnect();
+      stopHole();
     },
   };
 }

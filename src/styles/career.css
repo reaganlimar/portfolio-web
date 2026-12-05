@@ -1,0 +1,877 @@
+/* Experience page: an interactive map with one marker per career event (src/screens/timeline.js). */
+
+@property --iz {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+
+.cnav {
+  height: 100%;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 2.05fr) minmax(0, 1fr);
+  gap: calc(var(--u) * 1.6);
+}
+
+.cnav-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+/* ---- Map ---- */
+
+.cnav-map {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  margin-top: calc(var(--u) * 1.2);
+}
+
+.cnav-viewport {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #03070f;
+  border: calc(var(--u) * 0.2) solid rgba(150, 205, 255, 0.85);
+  box-shadow:
+    0 0 calc(var(--u) * 1.6) rgba(40, 150, 255, 0.28),
+    0 calc(var(--u) * 0.6) calc(var(--u) * 1.6) rgba(0, 0, 0, 0.55);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.cnav-viewport.is-dragging {
+  cursor: grabbing;
+}
+
+.cnav-viewport::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(10, 40, 110, 0.28), transparent 18%, transparent 82%, rgba(10, 40, 110, 0.32)),
+    radial-gradient(140% 120% at 50% 45%, transparent 60%, rgba(1, 6, 20, 0.55));
+}
+
+.cnav-layer {
+  --iz: 1;
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+.cnav-layer[data-move='smooth'] {
+  transition:
+    transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1),
+    --iz 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.cnav-layer[data-move='quick'] {
+  transition:
+    transform 0.14s ease-out,
+    --iz 0.14s ease-out;
+}
+
+.cnav-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: saturate(1.35) contrast(1.06) brightness(0.95);
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.cnav-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.cnav-grid {
+  fill: none;
+  stroke: rgba(150, 205, 255, 0.34);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+/* ---- Markers: interstate-style shields with a name box ---- */
+
+.cnav-shield {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.cnav-shield-rim {
+  fill: #fff;
+  stroke: #03060d;
+  stroke-width: 6;
+  stroke-linejoin: round;
+}
+
+.cnav-shield text {
+  font: 700 52px / 1 var(--f-ui);
+  text-anchor: middle;
+  fill: #fff;
+}
+
+.cnav-pin {
+  --s: calc(var(--u) * 3.2);
+  position: absolute;
+  z-index: 1;
+  width: var(--s);
+  height: calc(var(--s) * 1.05);
+  margin: calc(var(--s) * -0.525) 0 0 calc(var(--s) / -2);
+  transform: scale(var(--iz));
+  color: #fff;
+  text-shadow: none;
+}
+
+.cnav-pin .cnav-shield {
+  position: relative;
+  z-index: 1;
+  filter: drop-shadow(0 calc(var(--u) * 0.3) calc(var(--u) * 0.35) rgba(0, 0, 0, 0.75));
+  transition: transform 0.14s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.cnav-pin:hover .cnav-shield {
+  transform: scale(1.12);
+}
+
+.cnav-pin.is-active {
+  --s: calc(var(--u) * 4.8);
+  z-index: 3;
+}
+
+.cnav-pin.is-active::before {
+  content: '';
+  position: absolute;
+  inset: -45%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 225, 120, 0.55), rgba(255, 200, 60, 0.18) 55%, transparent);
+  animation: cnav-pulse 1.6s ease-out infinite;
+}
+
+.cnav-pin-label {
+  position: absolute;
+  right: 60%;
+  top: 50%;
+  display: grid;
+  gap: calc(var(--u) * 0.3);
+  padding: calc(var(--u) * 0.5) calc(var(--s) * 0.45 + var(--u) * 0.2) calc(var(--u) * 0.5) calc(var(--u) * 1);
+  transform: translateY(-50%);
+  background: rgba(3, 10, 30, 0.8);
+  border: calc(var(--u) * 0.16) solid rgba(225, 238, 255, 0.85);
+  box-shadow:
+    0 0 0 calc(var(--u) * 0.1) rgba(0, 0, 0, 0.6),
+    0 calc(var(--u) * 0.4) calc(var(--u) * 1) rgba(0, 0, 0, 0.5);
+  white-space: nowrap;
+  text-align: left;
+}
+
+.cnav-pin--right .cnav-pin-label {
+  right: auto;
+  left: 60%;
+  padding: calc(var(--u) * 0.5) calc(var(--u) * 1) calc(var(--u) * 0.5) calc(var(--s) * 0.45 + var(--u) * 0.2);
+}
+
+/* Long titles wrap onto a second line instead of making a very wide box. */
+.cnav-pin-label b {
+  width: max-content;
+  max-width: calc(var(--u) * 15);
+  white-space: normal;
+  font: 600 calc(var(--u) * 1.5) / 1.1 var(--f-ui);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #fff;
+}
+
+.cnav-pin-label small {
+  font: 600 calc(var(--u) * 1.15) / 1 var(--f-ui);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #b7cff0;
+}
+
+/* The selected marker's details are on the card while it is open. */
+.cnav.is-card-open .cnav-pin.is-active .cnav-pin-label {
+  display: none;
+}
+
+.cnav-pin-tag {
+  position: absolute;
+  bottom: 92%;
+  left: 50%;
+  z-index: 2;
+  transform: translateX(-50%) skewX(-8deg);
+  font: italic 900 calc(var(--u) * 1.7) / 1 var(--f-logo);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #ffe23a;
+  -webkit-text-stroke: calc(var(--u) * 0.12) #2a1600;
+  filter: drop-shadow(0 calc(var(--u) * 0.2) 0 #000);
+}
+
+/* Only the shield itself opens a card on hover, not its glow, name box or tag. */
+.cnav-pin::before,
+.cnav-pin-label,
+.cnav-pin-tag {
+  pointer-events: none;
+}
+
+/* ---- Map overlays. The tools and hint keep to the side away from the card. ---- */
+
+.cnav-sweep {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent 0 46%, rgba(150, 215, 255, 0.1) 49.5%, rgba(220, 240, 255, 0.2) 50%, transparent 50.6%);
+  background-size: 100% 260%;
+  animation: cnav-sweep 6.5s linear infinite;
+}
+
+.cnav-hint {
+  position: absolute;
+  left: calc(var(--u) * 1.4);
+  bottom: calc(var(--u) * 1.4);
+  z-index: 2;
+  padding: calc(var(--u) * 0.6) calc(var(--u) * 1.2);
+  background: rgba(3, 10, 26, 0.74);
+  border: calc(var(--u) * 0.14) solid rgba(170, 205, 255, 0.5);
+  font: italic 600 calc(var(--u) * 1.4) / 1 var(--f-ui);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--c-cyan-2);
+  pointer-events: none;
+  transition: opacity 0.15s steps(3, end);
+}
+
+.cnav[data-card='left'] .cnav-hint {
+  left: auto;
+  right: calc(var(--u) * 1.4);
+}
+
+.cnav-tools {
+  position: absolute;
+  right: calc(var(--u) * 1.4);
+  top: calc(var(--u) * 1.4);
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+  gap: calc(var(--u) * 1.2);
+}
+
+.cnav[data-card='right'] .cnav-tools {
+  right: auto;
+  left: calc(var(--u) * 1.4);
+  top: calc(var(--u) * 7);
+}
+
+.cnav-zoom {
+  display: grid;
+  gap: calc(var(--u) * 0.4);
+}
+
+.cnav-zoom-btn {
+  width: calc(var(--u) * 3.4);
+  height: calc(var(--u) * 3.4);
+  display: grid;
+  place-items: center;
+  background: linear-gradient(180deg, rgba(30, 80, 170, 0.92), rgba(6, 20, 52, 0.94));
+  border: calc(var(--u) * 0.16) solid rgba(200, 225, 255, 0.8);
+  color: #fff;
+  cursor: pointer;
+}
+
+.cnav-zoom-btn svg {
+  width: 62%;
+  height: 62%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.8;
+  stroke-linecap: round;
+}
+
+.cnav-zoom-btn:hover:not(:disabled) {
+  border-color: var(--c-yellow);
+  box-shadow: 0 0 calc(var(--u) * 0.8) rgba(255, 210, 63, 0.5);
+}
+
+.cnav-zoom-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.cnav-compass {
+  display: grid;
+  justify-items: center;
+  gap: calc(var(--u) * 0.2);
+  font: italic 800 calc(var(--u) * 1.5) / 1 var(--f-logo);
+  color: #e6f1ff;
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.cnav-compass svg {
+  width: calc(var(--u) * 2.6);
+  height: calc(var(--u) * 2.6);
+  filter: drop-shadow(0 0 calc(var(--u) * 0.4) rgba(0, 0, 0, 0.8));
+}
+
+.cnav-logo {
+  position: absolute;
+  left: calc(var(--u) * 1.4);
+  top: calc(var(--u) * 1.1);
+  z-index: 2;
+  padding: 0 0.12em 0.06em 0;
+  font: italic 900 calc(var(--u) * 4.2) / 1 var(--f-logo);
+  letter-spacing: 0.005em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: transparent;
+  background: linear-gradient(180deg, #ffe0d4 0%, #ff6a45 20%, #e2240f 46%, #7d0a03 52%, #c8200f 70%, #ff6d47 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-stroke: calc(var(--u) * 0.14) #1a0302;
+  text-shadow: none;
+  filter: drop-shadow(0 calc(var(--u) * 0.25) 0 #000) drop-shadow(0 0 calc(var(--u) * 0.8) rgba(255, 70, 30, 0.35));
+  transform: skewX(-6deg);
+  pointer-events: none;
+  transition: opacity 0.15s steps(3, end);
+}
+
+.cnav-logo.is-covered,
+.cnav-hint.is-covered {
+  opacity: 0;
+}
+
+/* ---- Pop-up card ---- */
+
+.cnav-leader {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(0 0 calc(var(--u) * 0.4) rgba(255, 200, 60, 0.75));
+}
+
+.cnav-leader.is-hidden {
+  display: none;
+}
+
+.cnav-leader polyline {
+  fill: none;
+  stroke: var(--c-yellow);
+  stroke-width: 2;
+}
+
+.cnav-leader circle {
+  fill: none;
+  stroke: var(--c-yellow);
+  stroke-width: 2;
+}
+
+.cnav-leader rect {
+  width: calc(var(--u) * 0.9);
+  height: calc(var(--u) * 0.9);
+  fill: var(--c-yellow);
+}
+
+.cnav-card {
+  --cut: calc(var(--u) * 1.4);
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 4;
+  width: calc(var(--u) * 36);
+  max-height: calc(100% - var(--u) * 1.2);
+  display: flex;
+  flex-direction: column;
+  background:
+    linear-gradient(180deg, rgba(12, 38, 92, 0.97), rgba(4, 13, 34, 0.97) 26%, rgba(3, 10, 28, 0.97)),
+    linear-gradient(rgba(80, 160, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(80, 160, 255, 0.06) 1px, transparent 1px);
+  background-size: auto, calc(var(--u) * 1.1) calc(var(--u) * 1.1), calc(var(--u) * 1.1) calc(var(--u) * 1.1);
+  border: calc(var(--u) * 0.2) solid var(--c-line-soft);
+  border-top: calc(var(--u) * 0.3) solid var(--c-yellow);
+  box-shadow:
+    0 0 calc(var(--u) * 1.6) rgba(40, 150, 255, 0.3),
+    0 calc(var(--u) * 1) calc(var(--u) * 2.4) rgba(0, 0, 0, 0.65);
+  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut)));
+  transform-origin: 50% 0;
+  transition: opacity 0.06s steps(2, end), visibility 0.06s;
+}
+
+/* The open slot has no card, on phones too. */
+.cnav.is-no-card .cnav-card {
+  display: none;
+}
+
+/* Closed until a marker or list row is hovered. */
+.cnav:not(.is-card-open) .cnav-card {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.cnav-card-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 1.1);
+  padding: calc(var(--u) * 0.85) calc(var(--u) * 2) calc(var(--u) * 0.85) calc(var(--u) * 1.6);
+  background: linear-gradient(90deg, rgba(42, 125, 255, 0.5), rgba(42, 125, 255, 0.06));
+  border-bottom: calc(var(--u) * 0.15) solid var(--c-line-soft);
+}
+
+.cnav-card-cp {
+  font: italic 800 calc(var(--u) * 1.6) / 1 var(--f-logo);
+  color: var(--c-yellow);
+  white-space: nowrap;
+}
+
+.cnav-card-when {
+  flex: 1;
+  min-width: 0;
+  font: italic 700 calc(var(--u) * 1.7) / 1.1 var(--f-ui);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--c-cyan-2);
+}
+
+.cnav-card .badge {
+  flex: none;
+  font-size: calc(var(--u) * 1.4);
+}
+
+.cnav-card-body {
+  padding: calc(var(--u) * 1.2) calc(var(--u) * 2) calc(var(--u) * 1.4);
+  font: 500 calc(var(--u) * 1.6) / 1.4 var(--f-read);
+  color: #dfe9f6;
+}
+
+.cnav-card-body p {
+  margin: 0 0 calc(var(--u) * 0.8);
+}
+
+.cnav-card-title {
+  margin: 0;
+  font: italic 800 calc(var(--u) * 2.5) / 1.05 var(--f-logo);
+  text-transform: uppercase;
+  color: #fff;
+  overflow-wrap: anywhere;
+}
+
+.cnav-card-title::after {
+  content: '';
+  display: block;
+  width: calc(var(--u) * 8);
+  height: calc(var(--u) * 0.4);
+  margin-top: calc(var(--u) * 0.6);
+  background: linear-gradient(90deg, var(--c-yellow), var(--c-orange));
+  transform: skewX(-24deg);
+  transform-origin: 0 100%;
+  box-shadow: 0 0 calc(var(--u) * 0.8) rgba(255, 170, 40, 0.5);
+}
+
+.cnav-card-org small {
+  font: inherit;
+  color: #9fb4cf;
+}
+
+.cnav-card-body .cnav-card-org {
+  margin: calc(var(--u) * 0.8) 0 calc(var(--u) * 0.9);
+  font: italic 600 calc(var(--u) * 1.85) / 1.2 var(--f-ui);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--c-cyan-2);
+}
+
+.cnav-card .checks {
+  gap: calc(var(--u) * 0.45);
+  margin-bottom: calc(var(--u) * 0.9);
+  font-size: calc(var(--u) * 1.55);
+  line-height: 1.3;
+}
+
+.cnav-card .checks li {
+  grid-template-columns: calc(var(--u) * 2.2) 1fr;
+  gap: calc(var(--u) * 0.6);
+}
+
+.cnav-card .checks .ico {
+  width: calc(var(--u) * 1.9);
+  height: calc(var(--u) * 1.9);
+  margin-top: calc(var(--u) * 0.2);
+}
+
+.cnav-card .chips {
+  gap: calc(var(--u) * 0.5);
+  margin: 0;
+}
+
+.cnav-card .chip {
+  padding: calc(var(--u) * 0.45) calc(var(--u) * 1.1);
+  font-size: calc(var(--u) * 1.5);
+}
+
+.cnav-card .btn {
+  margin-top: calc(var(--u) * 1);
+}
+
+/* ---- Event list ---- */
+
+.cnav-list {
+  min-width: 0;
+}
+
+.cnav-region {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--u) * 1);
+  margin: calc(var(--u) * 1.4) calc(var(--u) * 1.4) calc(var(--u) * 0.4);
+  padding: calc(var(--u) * 0.95) calc(var(--u) * 1.6);
+  background: rgba(3, 10, 26, 0.8);
+  border: calc(var(--u) * 0.16) solid rgba(160, 210, 255, 0.6);
+  font: italic 700 calc(var(--u) * 1.8) / 1 var(--f-ui);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #d3e7ff;
+}
+
+.cnav-region b {
+  font: italic 800 calc(var(--u) * 1.9) / 1 var(--f-logo);
+  color: var(--c-yellow);
+}
+
+.cnav-rows {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 0.5);
+  padding: calc(var(--u) * 1) 0 calc(var(--u) * 1);
+  /* Rows scrolled partly out of view fade out instead of being cut off. */
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 calc(var(--u) * 1.6), #000 calc(100% - var(--u) * 1.6), transparent);
+  mask-image: linear-gradient(180deg, transparent, #000 calc(var(--u) * 1.6), #000 calc(100% - var(--u) * 1.6), transparent);
+}
+
+.cnav-row {
+  position: relative;
+  flex: none;
+  display: grid;
+  grid-template-columns: calc(var(--u) * 3.2) minmax(0, 1fr);
+  align-items: center;
+  gap: calc(var(--u) * 1.3);
+  padding: calc(var(--u) * 0.85) calc(var(--u) * 1.4) calc(var(--u) * 0.85) calc(var(--u) * 3.4);
+  overflow: hidden;
+  text-align: left;
+  color: var(--c-ink-2);
+  cursor: pointer;
+}
+
+.cnav-row-main {
+  min-width: 0;
+}
+
+.cnav-row-title {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  font: italic 600 calc(var(--u) * 2.5) / 1.05 var(--f-ui);
+  letter-spacing: 0.035em;
+  text-transform: uppercase;
+}
+
+.cnav-row small {
+  display: block;
+  margin-top: calc(var(--u) * 0.4);
+  font: 500 calc(var(--u) * 1.65) / 1.2 var(--f-read);
+  color: #9fb4cf;
+}
+
+.cnav-row small > span {
+  display: block;
+}
+
+.cnav-row-org {
+  font-weight: 600;
+}
+
+.cnav-row[data-status='open']:not(.is-selected) {
+  color: #8fa3bd;
+}
+
+.cnav-row:hover {
+  color: #fff;
+}
+
+.cnav-row.is-selected {
+  color: #fff;
+  background: linear-gradient(90deg, rgba(58, 150, 255, 0.42), rgba(58, 150, 255, 0.06) 85%);
+  text-shadow:
+    calc(var(--u) * -0.08) 0 rgba(255, 40, 70, 0.45),
+    calc(var(--u) * 0.08) 0 rgba(40, 170, 255, 0.45),
+    0 0 calc(var(--u) * 0.9) rgba(140, 210, 255, 0.7);
+}
+
+.cnav-row.is-selected small {
+  color: var(--c-cyan-2);
+}
+
+/* Status icons: gold for a finished event, a live ring for one in progress, a padlock for the next one. */
+.cnav-ico {
+  position: relative;
+  width: calc(var(--u) * 3.2);
+  height: calc(var(--u) * 3.2);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+
+.cnav-ico .ico {
+  width: 58%;
+  height: 58%;
+}
+
+.cnav-ico--done {
+  background: radial-gradient(circle at 34% 28%, #fff7cf, #ffd23f 32%, #c78806 72%, #6a4300);
+  box-shadow:
+    0 0 0 calc(var(--u) * 0.18) #1d1300,
+    0 0 calc(var(--u) * 0.8) rgba(255, 200, 60, 0.45);
+  color: #2b1b00;
+}
+
+.cnav-ico--live {
+  background: radial-gradient(circle at 34% 28%, #3a5f9e, #0d1d40 65%);
+  box-shadow:
+    0 0 0 calc(var(--u) * 0.18) #01050f,
+    inset 0 0 0 calc(var(--u) * 0.3) var(--c-cyan);
+}
+
+.cnav-ico--live i {
+  width: 34%;
+  height: 34%;
+  border-radius: 50%;
+  background: var(--c-cyan-2);
+  box-shadow: 0 0 calc(var(--u) * 0.8) var(--c-cyan);
+  animation: cnav-live 1.2s steps(2, end) infinite;
+}
+
+.cnav-ico--open {
+  border-radius: 0;
+  color: #c3cfdf;
+  filter: drop-shadow(0 calc(var(--u) * 0.2) 0 #000);
+}
+
+.cnav-ico--open .ico {
+  width: 86%;
+  height: 86%;
+}
+
+.cnav-medal {
+  flex: none;
+  overflow: hidden;
+  padding: calc(var(--u) * 0.9) 0 calc(var(--u) * 1);
+  border-top: calc(var(--u) * 0.16) solid var(--c-line-soft);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+
+.cnav-medal-track {
+  display: flex;
+  width: max-content;
+  white-space: nowrap;
+  font: italic 800 calc(var(--u) * 2.7) / 1.1 var(--f-logo);
+  text-transform: uppercase;
+  color: #9cd0ff;
+  text-shadow: 0 0 calc(var(--u) * 0.8) rgba(80, 170, 255, 0.45);
+  animation: cnav-marquee 22s linear infinite;
+}
+
+.cnav-medal-track[data-status='done'] {
+  color: #ffd86a;
+  text-shadow: 0 0 calc(var(--u) * 0.8) rgba(255, 190, 60, 0.4);
+}
+
+.cnav-medal-track[data-status='open'] {
+  color: #c3cfdf;
+  text-shadow: 0 0 calc(var(--u) * 0.6) rgba(200, 220, 255, 0.3);
+}
+
+.cnav-medal-track span {
+  padding-right: calc(var(--u) * 1.6);
+}
+
+.cnav-medal-sep {
+  color: var(--c-line);
+  font-size: 0.6em;
+  align-self: center;
+}
+
+.hub[data-focus='menu'] .hub-pane .cnav-row.is-selected {
+  filter: saturate(0.5) brightness(0.82);
+}
+
+/* ---- Intro: markers pop in ---- */
+
+.cnav.is-intro .cnav-pin {
+  animation: cnav-pop 0.3s steps(5, end) backwards;
+  animation-delay: calc(var(--i) * 110ms + 260ms);
+}
+
+@keyframes cnav-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.3);
+  }
+}
+
+@keyframes cnav-pulse {
+  from {
+    transform: scale(0.6);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.25);
+    opacity: 0;
+  }
+}
+
+@keyframes cnav-sweep {
+  from {
+    background-position: 0 100%;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+@keyframes cnav-live {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@keyframes cnav-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* ---- Phones in portrait: list on top, map below, card docked under the map ---- */
+
+@container screen (orientation: portrait) {
+  .cnav {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: calc(var(--u) * 1.4);
+  }
+  .cnav-list {
+    order: -1;
+  }
+  .cnav-region,
+  .cnav-medal,
+  .cnav-hint,
+  .cnav-row small,
+  .cnav-pin-label {
+    display: none;
+  }
+  .cnav-rows {
+    flex-direction: row;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: calc(var(--u) * 0.8);
+    gap: calc(var(--u) * 0.6);
+  }
+  .cnav-row {
+    grid-template-columns: calc(var(--u) * 2.6) auto;
+    gap: calc(var(--u) * 0.8);
+    padding: calc(var(--u) * 0.9) calc(var(--u) * 1.3);
+    white-space: nowrap;
+  }
+  .cnav-row-title {
+    font-size: calc(var(--u) * 2.1);
+  }
+  .cnav-ico {
+    width: calc(var(--u) * 2.6);
+    height: calc(var(--u) * 2.6);
+  }
+  .cnav-row.is-selected .cnav-row-title {
+    max-width: none;
+  }
+  .cnav-map {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--u) * 1.2);
+    margin-top: calc(var(--u) * 1.6);
+  }
+  .cnav-viewport {
+    position: relative;
+    flex: none;
+    aspect-ratio: 16 / 11;
+    max-height: 42cqh;
+  }
+  .cnav-logo {
+    top: calc(var(--u) * -2.4);
+    font-size: calc(var(--u) * 3.8);
+  }
+  .cnav[data-card] .cnav-tools {
+    right: calc(var(--u) * 1.4);
+    left: auto;
+    top: calc(var(--u) * 1.4);
+  }
+  .cnav-card {
+    position: static;
+    flex: 1 1 auto;
+    min-height: 0;
+    width: auto;
+    max-height: none;
+  }
+  .cnav:not(.is-card-open) .cnav-card {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+  .cnav-card-body {
+    min-height: 0;
+    overflow: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cnav-sweep {
+    display: none;
+  }
+  .cnav-pin.is-active::before,
+  .cnav-medal-track,
+  .cnav-ico--live i {
+    animation: none;
+  }
+  .cnav-layer[data-move] {
+    transition: none;
+  }
+}
